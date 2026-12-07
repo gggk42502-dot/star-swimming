@@ -823,13 +823,17 @@ var STAR = (function () {
       STAR.call(editing ? 'reg.updateSwimmer' : 'reg.addSwimmer', payload).then(function (res) {
         STAR.busy(btn, false);
         if (res.needs_confirm) {
-          var list = res.duplicates.map(function (d) {
-            return '<li>' + STAR.esc(d.full_name) + ' – <span class="ltr">' + d.birth_year + '</span> – <span class="ltr">' + STAR.esc(d.star_choice) + '</span></li>';
-          }).join('');
+          var mineD = res.duplicates.filter(function (d) { return !d.other_group; });
+          var otherD = res.duplicates.filter(function (d) { return d.other_group; });
+          var li = function (d) { return '<li>' + STAR.esc(d.full_name) + ' – <span class="ltr">' + d.birth_year + '</span>' + (d.star_choice ? ' – <span class="ltr">' + STAR.esc(d.star_choice) + '</span>' : '') + '</li>'; };
+          var html = '';
+          if (mineD.length) html += '<p>الاسم ده متسجل قبل كده في مجموعتك:</p><ul>' + mineD.map(li).join('') + '</ul>';
+          if (otherD.length) html += '<p>الاسم ده متسجل قبل كده في مجموعة تانية في نفس الاختبار:</p><ul>' + otherD.map(li).join('') + '</ul>';
+          html += '<p>لو ده نفس السباح متسجلوش تاني. لو ده سباح مختلف بنفس الاسم، تقدر تحفظ عادي.</p>';
           return STAR.confirmBox({
-            title: 'تنبيه: يوجد سباح بنفس الاسم وسنة الميلاد',
-            html: '<p>يوجد في مجموعتك سباح مسجل بنفس الاسم وسنة الميلاد:</p><ul>' + list + '</ul><p>هل تريد الحفظ على أي حال؟ (لن يتم حذف أي سجل تلقائيًا)</p>',
-            ok: 'نعم، احفظ', cancel: 'مراجعة البيانات'
+            title: 'تنبيه: الاسم ده مكرر',
+            html: html,
+            ok: 'سباح مختلف، احفظ', cancel: 'مراجعة البيانات'
           }).then(function (yes) { if (yes) submitForm(true); });
         }
         applyState(res.state);
