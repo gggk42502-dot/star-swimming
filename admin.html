@@ -815,7 +815,7 @@ var STAR = (function () {
     function loadRegistrars() {
       return STAR.call('adm.listRegistrars').then(function (d) {
         A.regs = d;
-        $('regUrl').value = d.registration_url || '(انشر التطبيق كـ Web app أولًا)';
+        $('regUrl').value = window.STAR_REG_URL || d.registration_url || '(انشر التطبيق كـ Web app أولًا)';
         $('regCount').textContent = d.registrars.length;
         $('regRows').innerHTML = d.registrars.map(function (r) {
           return '<tr><td><b>' + esc(r.name) + '</b>' + (r.notes ? '<div class="small muted">' + esc(r.notes) + '</div>' : '') + '</td>' +
@@ -833,7 +833,7 @@ var STAR = (function () {
     $('copyUrlBtn').addEventListener('click', function () { STAR.copyText($('regUrl').value); });
 
     function showCode(r, title) {
-      var url = r.registration_url || (A.regs && A.regs.registration_url) || '';
+      var url = window.STAR_REG_URL || r.registration_url || (A.regs && A.regs.registration_url) || '';
       var msg = 'رابط تسجيل سباحي STAR:\n' + url + '\n\nكود الدخول الخاص بك: ' + r.code + '\n\nلا تشارك الكود مع أي شخص.';
       var m = STAR.modal(
         '<h3>' + esc(title) + '</h3>' +
