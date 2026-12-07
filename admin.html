@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>STAR | لوحة الإدارة</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b3b5c;
+    --navy-2: #12507a;
+    --teal: #0e7490;
+    --aqua: #e3f2f6;
+    --aqua-2: #f2f8fa;
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --text: #1b2a3a;
+    --muted: #5d6e7f;
+    --line: #dbe5ec;
+    --ok: #15803d;
+    --ok-bg: #e8f6ee;
+    --warn: #b45309;
+    --warn-bg: #fdf3e3;
+    --danger: #b91c1c;
+    --danger-bg: #fdecec;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(11,59,92,.06), 0 4px 14px rgba(11,59,92,.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg); color: var(--text); direction: rtl;
+    font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%;
+  }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  /* الشريط العلوي */
+  .topbar {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, var(--teal) 100%);
+    color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20;
+    box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  }
+  .topbar .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 1100px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .logo {
+    width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,.16);
+    display: grid; place-items: center; font-weight: 700; font-size: 18px;
+  }
+  .brand .t1 { font-weight: 700; font-size: 16px; line-height: 1.2; }
+  .brand .t2 { font-size: 12px; opacity: .85; }
+  .topbar .btn-ghost { color: #fff; border-color: rgba(255,255,255,.4); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 14px 14px 90px; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px; margin-bottom: 14px; border: 1px solid var(--line);
+  }
+  .card h2 { font-size: 17px; margin: 0 0 12px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .links { display: grid; gap: 10px; }
+  .lnk { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; min-height: 56px; border: 1px solid #d5e6f0; border-radius: 12px; text-decoration: none; color: var(--navy); background: #fff; }
+  .lnk:hover, .lnk:focus-visible { border-color: var(--teal); }
+  .card h2 .count { background: var(--aqua); color: var(--teal); border-radius: 999px; padding: 0 10px; font-size: 14px; }
+
+  /* الأزرار */
+  .btn {
+    font-family: inherit; font-size: 16px; font-weight: 600; border-radius: 12px; border: 1px solid transparent;
+    padding: 12px 18px; min-height: 48px; cursor: pointer; display: inline-flex; align-items: center;
+    justify-content: center; gap: 8px; transition: transform .05s, opacity .15s, background .15s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-primary:hover { background: #0c6680; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-light { background: var(--aqua); color: var(--navy); }
+  .btn-ghost { background: transparent; border-color: var(--line); color: var(--navy); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger-soft { background: var(--danger-bg); color: var(--danger); }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-sm { min-height: 40px; padding: 8px 14px; font-size: 14px; border-radius: 10px; }
+  .btn-block { width: 100%; }
+  .btn .spin { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  .btn-light .spin, .btn-ghost .spin, .btn-danger-soft .spin { border-color: rgba(11,59,92,.25); border-top-color: var(--navy); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* النماذج */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
+  .field .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .field .err { font-size: 13px; color: var(--danger); margin-top: 4px; display: none; }
+  .field.invalid .err { display: block; }
+  .field.invalid input { border-color: var(--danger); background: #fffafa; }
+  input[type=text], input[type=search], input[type=password], input[type=tel], textarea, select {
+    width: 100%; font-family: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--text); min-height: 50px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14,116,144,.15); }
+  .code-input { text-align: center; letter-spacing: 3px; font-size: 22px !important; font-weight: 700; direction: ltr; text-transform: uppercase; }
+
+  /* اختيار النجوم */
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choice {
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer;
+    background: #fff; user-select: none; min-height: 64px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .choice .v { font-weight: 700; font-size: 18px; direction: ltr; color: var(--navy); }
+  .choice .s { font-size: 12px; color: var(--muted); }
+  .choice.selected { border-color: var(--teal); background: var(--aqua); box-shadow: inset 0 0 0 1px var(--teal); }
+  .choice.selected .s { color: var(--teal); }
+  .field.invalid .choices .choice { border-color: #f1b4b4; }
+
+  /* الإحصائيات */
+  .stats { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .stat-total { background: linear-gradient(135deg, var(--teal), var(--navy-2)); color: #fff; border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .stat-total .n { font-size: 32px; font-weight: 700; line-height: 1; }
+  .dist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dist .d { background: var(--aqua-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; }
+  .dist .d .k { direction: ltr; font-weight: 700; color: var(--navy); font-size: 14px; }
+  .dist .d .c { font-size: 20px; font-weight: 700; color: var(--teal); }
+
+  /* قائمة السباحين */
+  .swimmer {
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line);
+    border-radius: 12px; margin-bottom: 8px; background: #fff;
+  }
+  .swimmer.editing { border-color: var(--teal); background: var(--aqua-2); }
+  .swimmer .num { min-width: 34px; height: 34px; border-radius: 10px; background: var(--aqua); color: var(--navy); font-weight: 700; display: grid; place-items: center; }
+  .swimmer .body { flex: 1; min-width: 0; }
+  .swimmer .nm { font-weight: 600; word-break: break-word; }
+  .swimmer .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tag { font-size: 13px; background: var(--aqua-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; color: var(--navy); }
+  .tag.star { background: #fff7e0; border-color: #f3dc9b; color: #7a5a00; }
+  .swimmer .acts { display: flex; flex-direction: column; gap: 6px; }
+
+  /* شارات الحالة */
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .badge.open { background: var(--ok-bg); color: var(--ok); }
+  .badge.locked { background: var(--danger-bg); color: var(--danger); }
+  .badge.dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+  .banner { border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-weight: 500; display: flex; gap: 10px; align-items: flex-start; }
+  .banner.locked { background: var(--danger-bg); color: var(--danger); border: 1px solid #f3c2c2; }
+  .banner.offline { background: var(--warn-bg); color: var(--warn); border: 1px solid #f0d3a2; }
+  .banner.info { background: var(--aqua); color: var(--navy); border: 1px solid #bfe0e8; }
+
+  /* شاشة الدخول */
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; background: linear-gradient(160deg, var(--navy) 0%, var(--teal) 100%); }
+  .login-card { background: #fff; border-radius: 18px; padding: 26px 20px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+  .login-card .logo-big { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 10px; background: linear-gradient(135deg, var(--teal), var(--navy)); color: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 700; }
+  .login-card h1 { text-align: center; font-size: 20px; margin: 0; color: var(--navy); }
+  .login-card p.sub { text-align: center; color: var(--muted); margin: 4px 0 20px; font-size: 14px; }
+
+  /* رسائل منبثقة */
+  #toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 100; display: flex; flex-direction: column; gap: 8px; width: calc(100% - 24px); max-width: 480px; }
+  .toast { padding: 12px 16px; border-radius: 12px; color: #fff; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.2); animation: tin .2s ease-out; }
+  .toast.ok { background: var(--ok); } .toast.err { background: var(--danger); } .toast.info { background: var(--navy); } .toast.warn { background: var(--warn); }
+  @keyframes tin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* نافذة التأكيد */
+  .modal-bg { position: fixed; inset: 0; background: rgba(10,30,45,.5); z-index: 90; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+  .modal { background: #fff; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 20px 18px; max-height: 90vh; overflow: auto; animation: tin .18s ease-out; }
+  .modal.wide { max-width: 900px; }
+  .modal h3 { margin: 0 0 8px; color: var(--navy); font-size: 18px; }
+  .modal .actions { display: flex; gap: 10px; margin-top: 18px; }
+  .modal .actions .btn { flex: 1; }
+  @media (min-width: 640px) { .modal-bg { align-items: center; padding: 20px; } .modal { border-radius: 18px; } }
+
+  /* تحميل الصفحة */
+  #pageLoading { position: fixed; inset: 0; background: rgba(244,247,249,.85); z-index: 80; display: grid; place-items: center; }
+  .loader { width: 44px; height: 44px; border: 4px solid var(--aqua); border-top-color: var(--teal); border-radius: 50%; animation: spin .8s linear infinite; }
+
+  .versions .v { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .versions .v:last-child { border-bottom: 0; }
+  .empty { text-align: center; color: var(--muted); padding: 18px 8px; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+  /* جداول الإدارة */
+  .tbl-wrap { overflow-x: auto; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.tbl th { background: var(--aqua-2); color: var(--navy); text-align: right; padding: 8px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  table.tbl td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+  .tabs { display: flex; gap: 6px; background: #fff; padding: 6px; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto; flex-wrap: wrap; }
+  .tabs button { flex: 1 1 auto; font-family: inherit; font-size: 15px; font-weight: 600; border: 0; background: transparent; color: var(--muted); padding: 10px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; min-height: 44px; }
+  .tabs button.active { background: var(--navy); color: #fff; }
+
+  .gcard { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fff; margin-bottom: 10px; }
+  .gcard .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .gcard .gno { font-weight: 700; font-size: 18px; color: var(--navy); direction: ltr; }
+  .gcard .kv { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; margin: 10px 0; font-size: 14px; }
+  .gcard .kv b { color: var(--navy); }
+  .mini-dist { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .mini-dist span { font-size: 12px; background: var(--aqua-2); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+  .mini-dist span b { direction: ltr; display: inline-block; }
+  .gcard .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .gcard .acts .btn { flex: 1; min-width: 140px; }
+  .secret { background: var(--navy); color: #fff; border-radius: 12px; padding: 16px; text-align: center; font-size: 26px; letter-spacing: 3px; font-weight: 700; direction: ltr; margin: 12px 0; user-select: all; }
+  .copybox { display: flex; gap: 8px; } .copybox input { direction: ltr; font-size: 14px; }
+
+  @media (min-width: 760px) {
+    .grid-2 { grid-template-columns: 1.05fr 1fr; align-items: start; }
+    .stats { grid-template-columns: 1fr 2fr; }
+    .dist { grid-template-columns: repeat(6, 1fr); }
+    .gcard .kv { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+
+</head>
+<body>
+  <div id="pageLoading" class="hidden"><div class="loader"></div></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- ====================== دخول المدير ====================== -->
+  <section id="loginView" class="login-wrap hidden">
+    <div class="login-card">
+      <div class="logo-big">S</div>
+      <h1>لوحة إدارة STAR</h1>
+      <p class="sub">Spirit Swimming – للإدارة فقط</p>
+      <form id="loginForm" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="codeInput">كود المدير</label>
+          <input id="codeInput" class="code-input" type="password" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="24">
+        </div>
+        <div id="loginErr" class="banner locked hidden"></div>
+        <button class="btn btn-navy btn-block" type="submit" id="loginBtn">دخول</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ====================== لوحة الإدارة ====================== -->
+  <section id="appView" class="hidden">
+    <header class="topbar">
+      <div class="row">
+        <div class="brand">
+          <div class="logo">S</div>
+          <div><div class="t1">لوحة إدارة STAR</div><div class="t2" id="hdrName"></div></div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm btn-ghost" id="refreshBtn" type="button">تحديث</button>
+          <button class="btn btn-sm btn-ghost" id="logoutBtn" type="button">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div id="offlineBanner" class="banner offline hidden">⚠️ لا يوجد اتصال بالإنترنت الآن.</div>
+
+      <div class="card" id="testBar" style="padding:12px 14px">
+        <div class="row-between" style="gap:8px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:240px">
+            <b style="white-space:nowrap;color:#0b3b5c">الاختبار:</b>
+            <select id="testSel" style="min-height:42px;padding:6px 10px;font-size:15px"></select>
+          </div>
+          <span id="testBadge" class="badge dot open"></span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn btn-sm btn-primary" id="newTestBtn" type="button">➕ اختبار جديد</button>
+          <button class="btn btn-sm btn-light" id="testToggleBtn" type="button"></button>
+          <button class="btn btn-sm btn-ghost" id="testEditBtn" type="button">تعديل الاسم والتاريخ</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">كل اختبار له سباحوه وكشوفه. المُسجِّلون يسجّلون دائمًا في الاختبار المفتوح للتسجيل فقط، وبنفس أكوادهم.</div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="active" data-tab="groups">المجموعات</button>
+        <button data-tab="federation">كشف الاتحاد</button>
+        <button data-tab="assess">كشوف التقييم</button>
+        <button data-tab="registrars">المُسجِّلون والأكواد</button>
+        <button data-tab="audit">سجل المراجعة</button>
+        <button data-tab="links">روابط</button>
+      </div>
+
+      <!-- المجموعات -->
+      <div id="tab-groups">
+        <div class="card">
+          <h2>ملخص عام</h2>
+          <div class="dist" id="totals" style="margin-bottom:10px"></div>
+          <div class="small muted" style="margin-bottom:6px">توزيع اختيارات النجوم (كل المجموعات):</div>
+          <div class="dist" id="totalDist"></div>
+        </div>
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px">
+            <h2 style="margin:0">مجموعات التسجيل <span class="count" id="groupCount">0</span></h2>
+            <input id="groupSearch" type="search" placeholder="بحث بالمُسجِّل أو رقم المجموعة" style="max-width:320px">
+          </div>
+          <div id="groups"></div>
+        </div>
+      </div>
+
+      <!-- كشف الاتحاد -->
+      <div id="tab-federation" class="hidden">
+        <div class="card">
+          <h2>إصدار كشف الاتحاد</h2>
+          <div class="small muted" style="margin-bottom:10px">كشف واحد مجمَّع لكل المجموعات، 20 سباحًا في الصفحة، مرتب حسب الاختيار: 1 ثم 2 ثم 1+2 ثم 3+4 ثم 2+3+4 ثم 1+2+3+4، وداخل كل اختيار حسب سنة الميلاد.</div>
+          <div class="field" id="f_test_date">
+            <label for="fedDate">تاريخ الاختبار</label>
+            <input id="fedDate" type="text" inputmode="numeric" placeholder="مثال: 3/12/2026" maxlength="12" class="ltr">
+            <div class="err"></div>
+          </div>
+          <div class="field">
+            <label for="fedScope">المجموعات المشمولة</label>
+            <select id="fedScope">
+              <option value="all">كل المجموعات</option>
+              <option value="locked">المجموعات الموقوفة تعديلاتها فقط</option>
+            </select>
+          </div>
+          <div id="fedWarn"></div>
+          <div class="dist" id="fedCheck" style="margin:10px 0"></div>
+          <button class="btn btn-primary btn-block" id="fedGenBtn" type="button">إصدار الكشف (Google Sheet + PDF)</button>
+        </div>
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px">
+            <h2 style="margin:0">معاينة الكشف <span class="count" id="fedCount">0</span></h2>
+            <span class="small muted" id="fedPages"></span>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th>م</th><th>الاسم</th><th>مواليد</th><th>النجوم</th><th>عدد النجوم</th><th>المجموعة</th><th>كشف التقييم</th>
+          </tr></thead><tbody id="fedRows"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h2>الإصدارات السابقة</h2>
+          <div class="versions" id="fedVersions"></div>
+        </div>
+      </div>
+
+      <!-- كشوف التقييم -->
+      <div id="tab-assess" class="hidden">
+        <div class="card">
+          <h2>إصدار كشوف التقييم</h2>
+          <div class="small muted" style="margin-bottom:10px">تُبنى من كشف الاتحاد لنفس الاختبار وبنفس ترتيبه. STAR1 = اختيار 1 (صفحة حرة + صفحة ظهر)، STAR2 = 2 ثم 1+2 (حرة + ظهر)، STAR4 = 3+4 ثم 2+3+4 ثم 1+2+3+4 (متنوع). 15 سباحًا في كل تاب، ورقم المجموعة متصل.</div>
+          <div class="field" id="f_as_date">
+            <label for="asDate">تاريخ الاختبار</label>
+            <input id="asDate" type="text" inputmode="numeric" placeholder="مثال: 3/12/2026" maxlength="12" class="ltr">
+            <div class="err"></div>
+          </div>
+          <div class="field" id="f_as_club">
+            <label for="asClub">اسم النادي</label>
+            <input id="asClub" type="text" maxlength="60" placeholder="مثال: انستركت">
+            <div class="err"></div>
+          </div>
+          <div class="dist" id="asCheck" style="margin:10px 0"></div>
+          <button class="btn btn-primary btn-block" id="asGenBtn" type="button">إصدار كشوف التقييم (Google Sheet + PDF)</button>
+        </div>
+        <div class="card">
+          <h2>التابات <span class="count" id="asTabCount">0</span></h2>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th>التاب</th><th>المجموعة</th><th>عدد السباحين</th><th>من</th><th>إلى</th>
+          </tr></thead><tbody id="asRows"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h2>الإصدارات السابقة</h2>
+          <div class="versions" id="asVersions"></div>
+        </div>
+      </div>
+
+      <!-- المُسجِّلون -->
+      <div id="tab-registrars" class="hidden">
+        <div class="card">
+          <h2>رابط التسجيل (يُرسل للمُسجِّلين)</h2>
+          <div class="copybox"><input id="regUrl" type="text" readonly><button class="btn btn-light" id="copyUrlBtn" type="button">نسخ</button></div>
+          <div class="small muted" style="margin-top:6px">رابط واحد ثابت لكل المُسجِّلين؛ كل مُسجِّل يدخل بكوده الخاص فيرى مجموعته فقط. لا ترسل رابط لوحة الإدارة لأي مُسجِّل.</div>
+        </div>
+        <div class="card">
+          <h2>إنشاء كود مُسجِّل جديد</h2>
+          <form id="newRegForm" novalidate>
+            <div class="field" id="f_name">
+              <label for="newRegName">اسم المُسجِّل</label>
+              <input id="newRegName" type="text" maxlength="80" placeholder="مثال: كابتن أحمد محمود">
+              <div class="err"></div>
+            </div>
+            <div class="field">
+              <label for="newRegNotes">ملاحظات (اختياري)</label>
+              <input id="newRegNotes" type="text" maxlength="200" placeholder="مثال: نادي ... / فرع ...">
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" id="newRegBtn">إنشاء المُسجِّل وكوده ومجموعته</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>المُسجِّلون <span class="count" id="regCount">0</span></h2>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th>الاسم</th><th>المجموعة</th><th>الحالة</th><th>آخر دخول</th><th>إجراءات</th>
+          </tr></thead><tbody id="regRows"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- سجل المراجعة -->
+      <div id="tab-audit" class="hidden">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px">
+            <h2 style="margin:0">سجل المراجعة (آخر 300 عملية)</h2>
+            <span class="small muted" id="auditTotal"></span>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th>الوقت</th><th>المنفّذ</th><th>العملية</th><th>المجموعة</th><th>التفاصيل</th>
+          </tr></thead><tbody id="auditRows"></tbody></table></div>
+        </div>
+      </div>
+      <div id="tab-links" class="hidden">
+        <div class="card">
+          <h2>روابط النظام</h2>
+          <div class="links">
+            <a class="lnk" id="lnkReg" href="#" target="_blank" rel="noopener"><b>لينك التسجيل</b><span class="small muted">اللي بتبعته للمسجلين</span></a>
+            <button class="btn btn-block" id="lnkCopy" type="button">نسخ لينك التسجيل</button>
+            <a class="lnk" href="https://drive.google.com/drive/folders/1riz-GFxD8daDgW2qJR__Z-l13hZnvv-j" target="_blank" rel="noopener"><b>فولدر الملفات على Drive</b><span class="small muted">PDF المجموعات، كشوف الاتحاد، كشوف التقييم</span></a>
+            <a class="lnk" href="https://docs.google.com/spreadsheets/d/1rbIgnMwzkvxR3-OXKF06aiNotW2psUvq5VRNQtk1LE0/edit" target="_blank" rel="noopener"><b>شيت قاعدة البيانات</b><span class="small muted">كل السباحين والمسجلين والإصدارات</span></a>
+            <a class="lnk" href="https://docs.google.com/spreadsheets/d/1R37PodQjVUM1IFprE6Rp-wmREVTPrwp0cCG1GHjf1Gg/edit" target="_blank" rel="noopener"><b>ملف التقييم الرسمي</b><span class="small muted">النظام بياخد منه نسخة، متعدلش فيه</span></a>
+            <a class="lnk" href="https://script.google.com/home/projects/1mD7hrV4iY0oDHvFLoMHwYlXyyFBZKi9IvNkhzoA8_5D1Mhd7Jp3POOTK/edit" target="_blank" rel="noopener"><b>محرر الكود</b><span class="small muted">للتعديلات على النظام نفسه</span></a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <script>window.STAR_API_URL = "https://script.google.com/macros/s/AKfycbyoHfFyhjQDsqU45iUZlEEzKteFa_ACQ2ImO6hqU-nt56r9gYgFr-oEE-Ci62XLJyKM/exec"; window.STAR_REG_URL = "https://gggk42502-dot.github.io/star-swimming/";</script>
+  <script>
+/* ============================================================
+ * ClientCommon: دوال مشتركة لواجهتي المُسجِّل والإدارة
+ * ملاحظة: الواجهة لا تتخذ أي قرار أمني؛ كل الصلاحيات تُفحص في الخادم.
+ * ============================================================ */
+var STAR = (function () {
+  var tokenKey = null;
+  var onSessionExpired = null;
+
+  function store(key, val) { try { if (val === null || val === undefined) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function load(key) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+  function init(opts) { tokenKey = opts.tokenKey; onSessionExpired = opts.onSessionExpired; }
+  function token() { return load(tokenKey); }
+  function setToken(t) { store(tokenKey, t); }
+
+  /** استدعاء الخادم. يرجع Promise بالبيانات أو يرفض بخطأ {code, message} */
+  function call(action, payload) {
+    return new Promise(function (resolve, reject) {
+      if (!navigator.onLine) {
+        reject({ code: 'OFFLINE', message: 'لا يوجد اتصال بالإنترنت. بياناتك ما زالت في النموذج، أعد المحاولة عند عودة الاتصال.' });
+        return;
+      }
+      function handle(res) {
+        if (!res) { reject({ code: 'EMPTY', message: 'لم يصل رد من الخادم. حاول مرة أخرى.' }); return; }
+        if (res.ok) { resolve(res.data); return; }
+        var err = res.error || { code: 'UNKNOWN', message: 'حدث خطأ غير معروف.' };
+        if (err.code === 'SESSION_EXPIRED' && onSessionExpired) { setToken(null); onSessionExpired(err.message); }
+        reject(err);
+      }
+      function netFail(e) {
+        reject({ code: 'NETWORK', message: 'تعذر الاتصال بالخادم (قد يكون الإنترنت ضعيفًا). لم تُفقد بياناتك، أعد المحاولة.', detail: String(e && e.message || e) });
+      }
+      function viaScriptRun() {
+        google.script.run.withSuccessHandler(handle).withFailureHandler(netFail).api(action, token(), payload || {});
+      }
+      // الطريق الأساسي: طلب مباشر لا يتأثر بتعدد حسابات Google في المتصفح
+      if (window.STAR_API_URL && window.fetch) {
+        fetch(window.STAR_API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, token: token(), payload: payload || {} })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(handle, function () {
+          // احتياطي: الطريقة التقليدية
+          if (window.google && google.script && google.script.run) viaScriptRun(); else netFail('fetch failed');
+        });
+        return;
+      }
+      viaScriptRun();
+    });
+  }
+
+  function toast(msg, type, ms) {
+    var box = document.getElementById('toasts');
+    if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'toast ' + (type || 'info');
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(function () { el.remove(); }, 300); }, ms || 3500);
+  }
+
+  /** زر بحالة تحميل */
+  function busy(btn, on, label) {
+    if (!btn) return;
+    if (on) {
+      btn.dataset.label = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>' + (label || 'جارٍ التنفيذ...');
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.label) btn.innerHTML = btn.dataset.label;
+    }
+  }
+
+  function pageLoading(on) {
+    var el = document.getElementById('pageLoading');
+    if (el) el.classList.toggle('hidden', !on);
+  }
+
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function toLatinDigits(s) {
+    return String(s || '')
+      .replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); });
+  }
+
+  /** نافذة تأكيد مخصّصة. ترجع Promise<boolean> */
+  function confirmBox(opts) {
+    return new Promise(function (resolve) {
+      var bg = document.createElement('div');
+      bg.className = 'modal-bg';
+      bg.innerHTML =
+        '<div class="modal" role="dialog" aria-modal="true">' +
+        '<h3>' + esc(opts.title || 'تأكيد') + '</h3>' +
+        '<div>' + (opts.html || esc(opts.message || '')) + '</div>' +
+        '<div class="actions">' +
+        '<button class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + '" data-r="1">' + esc(opts.ok || 'تأكيد') + '</button>' +
+        '<button class="btn btn-ghost" data-r="0">' + esc(opts.cancel || 'إلغاء') + '</button>' +
+        '</div></div>';
+      function done(v) { bg.remove(); document.removeEventListener('keydown', onKey); resolve(v); }
+      function onKey(e) { if (e.key === 'Escape') done(false); }
+      bg.addEventListener('click', function (e) {
+        if (e.target === bg) return done(false);
+        var b = e.target.closest('[data-r]');
+        if (b) done(b.getAttribute('data-r') === '1');
+      });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(bg);
+      var first = bg.querySelector('[data-r="1"]'); if (first) first.focus();
+    });
+  }
+
+  /** نافذة عرض محتوى (للتفاصيل) – ترجع دالة الإغلاق */
+  function modal(html, wide) {
+    var bg = document.createElement('div');
+    bg.className = 'modal-bg';
+    bg.innerHTML = '<div class="modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div>';
+    function close() { bg.remove(); }
+    bg.addEventListener('click', function (e) { if (e.target === bg || e.target.closest('[data-close]')) close(); });
+    document.body.appendChild(bg);
+    return { el: bg, close: close };
+  }
+
+  /**
+   * عرض ملف PDF جاهز للتنزيل. نستخدم روابط يضغطها المستخدم بنفسه لأن بعض المتصفحات
+   * (خصوصًا على الموبايل) تمنع التنزيل التلقائي من داخل صفحات Google Apps Script.
+   */
+  function downloadPdf(payload, title) {
+    var bin = atob(payload.base64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var blob = new Blob([bytes], { type: 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    var name = payload.file_name || 'STAR.pdf';
+    var m = modal(
+      '<h3>' + esc(title || ('ملف PDF – الإصدار رقم ' + payload.version_no)) + '</h3>' +
+      '<p class="muted small ltr">' + esc(name) + '</p>' +
+      '<div class="actions" style="flex-direction:column">' +
+      '<a class="btn btn-primary" href="' + url + '" download="' + esc(name) + '">⬇️ تنزيل الملف</a>' +
+      '<a class="btn btn-light" href="' + url + '" target="_blank" rel="noopener">📄 فتح الملف في نافذة جديدة</a>' +
+      '<button class="btn btn-ghost" data-close>إغلاق</button>' +
+      '</div>');
+    var origClose = m.close;
+    m.el.addEventListener('click', function (e) { if (e.target === m.el || e.target.closest('[data-close]')) setTimeout(function () { URL.revokeObjectURL(url); }, 60000); });
+    return { url: url, close: origClose };
+  }
+
+  function newRequestId() {
+    var a = new Uint8Array(12);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { toast('تم النسخ', 'ok', 1500); }, function () { fallbackCopy(text); });
+    }
+    fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); toast('تم النسخ', 'ok', 1500); } catch (e) { toast('انسخ النص يدويًا', 'warn'); }
+    t.remove();
+  }
+
+  function watchConnection(bannerId) {
+    function upd() { var b = document.getElementById(bannerId); if (b) b.classList.toggle('hidden', navigator.onLine); }
+    window.addEventListener('online', function () { upd(); toast('عاد الاتصال بالإنترنت', 'ok', 2000); });
+    window.addEventListener('offline', upd);
+    upd();
+  }
+
+  return {
+    init: init, call: call, token: token, setToken: setToken, store: store, load: load,
+    toast: toast, busy: busy, pageLoading: pageLoading, esc: esc, toLatinDigits: toLatinDigits,
+    confirmBox: confirmBox, modal: modal, downloadPdf: downloadPdf, newRequestId: newRequestId,
+    copyText: copyText, watchConnection: watchConnection
+  };
+})();
+</script>
+
+  <script>
+  (function () {
+    var A = { overview: null, regs: null, tab: 'groups', testId: '' };
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = STAR.esc;
+    var ACTIONS = {
+      LOGIN: 'دخول مُسجِّل', ADMIN_LOGIN: 'دخول مدير', SWIMMER_ADD: 'إضافة سباح', SWIMMER_UPDATE: 'تعديل سباح',
+      SWIMMER_DELETE: 'حذف سباح', PDF_GENERATE: 'إصدار PDF', GROUP_LOCK: 'إيقاف التعديلات', GROUP_UNLOCK: 'فتح التعديلات',
+      REGISTRAR_CREATE: 'إنشاء مُسجِّل', REGISTRAR_CODE_RESET: 'تغيير كود مُسجِّل', REGISTRAR_ACTIVATE: 'تفعيل مُسجِّل',
+      REGISTRAR_DEACTIVATE: 'إيقاف مُسجِّل', FED_GENERATE: 'إصدار كشف الاتحاد', ASSESS_GENERATE: 'إصدار كشوف التقييم',
+      TEST_CREATE: 'إنشاء اختبار', TEST_OPEN: 'فتح التسجيل في اختبار', TEST_CLOSE: 'إغلاق التسجيل في اختبار', TEST_UPDATE: 'تعديل اختبار', SETUP: 'تهيئة النظام', ADMIN_CREATE: 'إنشاء مدير', ADMIN_CODE_RESET: 'تغيير كود مدير'
+    };
+    var ACTOR = { admin: 'مدير', registrar: 'مُسجِّل', system: 'النظام' };
+
+    STAR.init({ tokenKey: 'star_admin_token', onSessionExpired: function (msg) { showLogin(msg); } });
+
+    function showLogin(msg) {
+      $('appView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      $('loginErr').classList.toggle('hidden', !msg);
+      $('loginErr').textContent = msg || '';
+      STAR.pageLoading(false);
+    }
+    function showApp() { $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); STAR.pageLoading(false); }
+
+    $('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = $('codeInput').value.trim();
+      if (!code) return;
+      var btn = $('loginBtn');
+      STAR.busy(btn, true, 'جارٍ التحقق...');
+      STAR.call('admin.login', { code: code }).then(function (res) {
+        STAR.busy(btn, false);
+        STAR.setToken(res.token);
+        $('codeInput').value = '';
+        loadOverview().then(showApp);
+      }).catch(function (err) {
+        STAR.busy(btn, false);
+        $('loginErr').textContent = err.message;
+        $('loginErr').classList.remove('hidden');
+      });
+    });
+
+    $('logoutBtn').addEventListener('click', function () {
+      STAR.call('session.logout').catch(function () {}).then(function () { STAR.setToken(null); showLogin(''); });
+    });
+    $('refreshBtn').addEventListener('click', function () { reloadTab(true); });
+
+    function boot() {
+      if (!STAR.token()) { showLogin(''); return; }
+      STAR.pageLoading(true);
+      loadOverview().then(showApp).catch(function (err) { if (err.code !== 'SESSION_EXPIRED') showLogin(err.message); });
+    }
+
+    /* ---------------- التبويبات ---------------- */
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+      b.addEventListener('click', function () {
+        A.tab = b.getAttribute('data-tab');
+        Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('active', x === b); });
+        ['groups', 'federation', 'assess', 'registrars', 'audit', 'links'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== A.tab); });
+        reloadTab(false);
+      });
+    });
+
+    (function () {
+      var reg = String(window.STAR_REG_URL || window.STAR_API_URL || location.href.split('?')[0]);
+      $('lnkReg').href = reg;
+      $('lnkCopy').addEventListener('click', function () {
+        try { navigator.clipboard.writeText(reg).then(function () { STAR.toast('اتنسخ لينك التسجيل', 'info', 1500); }, function () { STAR.toast(reg, 'info', 6000); }); }
+        catch (e) { STAR.toast(reg, 'info', 6000); }
+      });
+    })();
+
+    function reloadTab(toast) {
+      if (A.tab === 'links') return Promise.resolve();
+      var p = A.tab === 'groups' ? loadOverview() : (A.tab === 'registrars' ? loadRegistrars() : (A.tab === 'federation' ? loadFederation() : (A.tab === 'assess' ? loadAssess() : loadAudit())));
+      return p.then(function () { if (toast) STAR.toast('تم التحديث', 'info', 1200); })
+              .catch(function (err) { if (err.code !== 'SESSION_EXPIRED') STAR.toast(err.message, 'err'); });
+    }
+
+    /* ---------------- المجموعات ---------------- */
+    function loadOverview() {
+      return STAR.call('adm.overview', { test_id: A.testId }).then(function (d) {
+        A.overview = d;
+        renderTestBar(d);
+        $('hdrName').textContent = 'المدير: ' + d.admin.name;
+        renderOverview();
+      });
+    }
+
+    function distHtml(dist, choices) {
+      return choices.map(function (c) { return '<div class="d"><div class="k">' + esc(c) + '</div><div class="c">' + (dist[c] || 0) + '</div></div>'; }).join('');
+    }
+
+    function renderOverview() {
+      var d = A.overview, t = d.totals;
+      $('totals').innerHTML =
+        '<div class="d"><div class="small muted">المجموعات</div><div class="c">' + t.groups + '</div></div>' +
+        '<div class="d"><div class="small muted">السباحون</div><div class="c">' + t.swimmers + '</div></div>' +
+        '<div class="d"><div class="small muted">مجموعات موقوفة</div><div class="c">' + t.locked + '</div></div>' +
+        '<div class="d"><div class="small muted">ملفات PDF</div><div class="c">' + t.pdfs + '</div></div>';
+      $('totalDist').innerHTML = distHtml(t.distribution, d.choices);
+      $('groupCount').textContent = d.groups.length;
+      renderGroups();
+    }
+
+    function renderGroups() {
+      var d = A.overview;
+      var q = $('groupSearch').value.trim();
+      var items = d.groups.filter(function (g) { return !q || g.registrar_name.indexOf(q) !== -1 || g.group_no.indexOf(q.toUpperCase()) !== -1; });
+      if (!d.groups.length) { $('groups').innerHTML = '<div class="empty">لا توجد مجموعات بعد. أنشئ مُسجِّلًا من تبويب "المُسجِّلون والأكواد".</div>'; return; }
+      if (!items.length) { $('groups').innerHTML = '<div class="empty">لا توجد نتائج.</div>'; return; }
+      $('groups').innerHTML = items.map(function (g) {
+        var locked = g.edit_status === 'LOCKED';
+        return '<div class="gcard">' +
+          '<div class="head"><div><span class="gno">' + esc(g.group_no) + '</span> · <b>' + esc(g.registrar_name) + '</b>' +
+          (g.registrar_active ? '' : ' <span class="badge locked">الكود موقوف</span>') + '</div>' +
+          '<span class="badge dot ' + (locked ? 'locked' : 'open') + '">' + (locked ? 'التعديلات موقوفة' : 'التعديلات مفتوحة') + '</span></div>' +
+          '<div class="kv"><div>عدد السباحين: <b>' + g.swimmer_count + '</b></div><div>إصدارات PDF: <b>' + g.pdf_count + '</b></div>' +
+          '<div>آخر تعديل: <b class="ltr">' + esc(g.updated_at || '—') + '</b></div><div>آخر PDF: <b class="ltr">' + esc(g.last_pdf_at || '—') + '</b></div></div>' +
+          '<div class="mini-dist">' + d.choices.map(function (c) { return '<span><b>' + esc(c) + '</b> : ' + (g.distribution[c] || 0) + '</span>'; }).join('') + '</div>' +
+          '<div class="acts">' +
+          '<button class="btn btn-sm btn-light" data-view="' + esc(g.group_id) + '">عرض بيانات المجموعة</button>' +
+          (locked
+            ? '<button class="btn btn-sm btn-ok" data-status="OPEN" data-gid="' + esc(g.group_id) + '">🔓 فتح التعديلات</button>'
+            : '<button class="btn btn-sm btn-danger" data-status="LOCKED" data-gid="' + esc(g.group_id) + '">🔒 إيقاف التعديلات</button>') +
+          '</div></div>';
+      }).join('');
+    }
+
+    $('groupSearch').addEventListener('input', function () { if (A.overview) renderGroups(); });
+
+    $('groups').addEventListener('click', function (e) {
+      var v = e.target.closest('[data-view]');
+      var s = e.target.closest('[data-status]');
+      if (v) openGroup(v.getAttribute('data-view'));
+      if (s) setStatus(s.getAttribute('data-gid'), s.getAttribute('data-status'), s);
+    });
+
+    function groupById(id) { return A.overview.groups.filter(function (g) { return g.group_id === id; })[0]; }
+
+    function setStatus(gid, status, btn, after) {
+      var g = groupById(gid);
+      var lock = status === 'LOCKED';
+      return STAR.confirmBox({
+        title: lock ? 'إيقاف التعديلات' : 'فتح التعديلات',
+        html: '<p>المجموعة <b class="ltr">' + esc(g ? g.group_no : '') + '</b> – ' + esc(g ? g.registrar_name : '') + '</p>' +
+          (lock ? '<p>لن يستطيع المُسجِّل الإضافة أو التعديل أو الحذف أو إصدار نسخة PDF جديدة. سيبقى قادرًا على عرض بياناته فقط.</p>'
+                : '<p>سيستطيع المُسجِّل استكمال العمل بشكل طبيعي.</p>'),
+        ok: lock ? 'إيقاف التعديلات' : 'فتح التعديلات', danger: lock
+      }).then(function (yes) {
+        if (!yes) return;
+        STAR.busy(btn, true, '...');
+        return STAR.call('adm.setGroupStatus', { group_id: gid, status: status }).then(function () {
+          STAR.toast(lock ? 'تم إيقاف التعديلات' : 'تم فتح التعديلات', 'ok');
+          return loadOverview().then(function () { if (after) after(); });
+        }).catch(function (err) { STAR.busy(btn, false); STAR.toast(err.message, 'err'); });
+      });
+    }
+
+    function openGroup(gid) {
+      STAR.pageLoading(true);
+      STAR.call('adm.groupDetail', { group_id: gid, test_id: A.testId }).then(function (d) {
+        STAR.pageLoading(false);
+        var g = d.group, locked = g.edit_status === 'LOCKED';
+        var rows = d.swimmers.map(function (s) {
+          return '<tr><td>' + s.serial + '</td><td>' + esc(s.full_name) + '</td><td class="ltr">' + s.birth_year + '</td>' +
+            '<td><span class="ltr">' + esc(s.star_choice) + '</span></td><td>' + s.star_count + '</td><td class="small" style="white-space:nowrap">' + esc(s.sheet || '') + '</td></tr>';
+        }).join('') || '<tr><td colspan="6" class="empty">لا يوجد سباحون.</td></tr>';
+        var vers = d.pdf_versions.map(function (p) {
+          return '<div class="v"><div><b>الإصدار ' + p.version_no + '</b> <span class="small muted">· ' + p.swimmer_count + ' سباح · <span class="ltr">' + esc(p.created_at) + '</span></span></div>' +
+            '<button class="btn btn-sm btn-ghost" data-pdf="' + esc(p.pdf_id) + '">تنزيل</button></div>';
+        }).join('') || '<div class="small muted">لا توجد إصدارات.</div>';
+        var m = STAR.modal(
+          '<div class="row-between"><h3>المجموعة <span class="ltr">' + esc(g.group_no) + '</span> – ' + esc(g.registrar_name) + '</h3>' +
+          '<span class="badge dot ' + (locked ? 'locked' : 'open') + '">' + (locked ? 'التعديلات موقوفة' : 'التعديلات مفتوحة') + '</span></div>' +
+          '<div class="small muted">آخر تعديل: <span class="ltr">' + esc(g.updated_at || '—') + '</span> · إجمالي السباحين: <b>' + d.stats.total + '</b></div>' +
+          '<div class="dist" style="margin:12px 0">' + distHtml(d.stats.distribution, A.overview.choices) + '</div>' +
+          '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>م</th><th>الاسم الرباعي</th><th>سنة الميلاد</th><th>اختيار النجوم</th><th>عدد النجوم</th><th>كشف التقييم</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<h3 style="margin-top:16px">إصدارات PDF</h3><div class="versions">' + vers + '</div>' +
+          '<div class="actions">' +
+          (locked ? '<button class="btn btn-ok" data-st="OPEN">🔓 فتح التعديلات</button>' : '<button class="btn btn-danger" data-st="LOCKED">🔒 إيقاف التعديلات</button>') +
+          '<button class="btn btn-ghost" data-close>إغلاق</button></div>', true);
+        m.el.addEventListener('click', function (e) {
+          var p = e.target.closest('[data-pdf]');
+          var st = e.target.closest('[data-st]');
+          if (p) downloadPdf(p);
+          if (st) setStatus(gid, st.getAttribute('data-st'), st, function () { m.close(); openGroup(gid); });
+        });
+      }).catch(function (err) { STAR.pageLoading(false); STAR.toast(err.message, 'err'); });
+    }
+
+    function downloadPdf(btn) {
+      STAR.busy(btn, true, '...');
+      STAR.call('adm.downloadPdf', { pdf_id: btn.getAttribute('data-pdf') }).then(function (res) {
+        STAR.busy(btn, false); STAR.downloadPdf(res);
+      }).catch(function (err) { STAR.busy(btn, false); STAR.toast(err.message, 'err'); });
+    }
+
+    /* ---------------- المُسجِّلون ---------------- */
+    function loadRegistrars() {
+      return STAR.call('adm.listRegistrars').then(function (d) {
+        A.regs = d;
+        $('regUrl').value = d.registration_url || '(انشر التطبيق كـ Web app أولًا)';
+        $('regCount').textContent = d.registrars.length;
+        $('regRows').innerHTML = d.registrars.map(function (r) {
+          return '<tr><td><b>' + esc(r.name) + '</b>' + (r.notes ? '<div class="small muted">' + esc(r.notes) + '</div>' : '') + '</td>' +
+            '<td class="ltr">' + esc(r.group_no) + '</td>' +
+            '<td>' + (r.active ? '<span class="badge open">مفعّل</span>' : '<span class="badge locked">موقوف</span>') + '</td>' +
+            '<td class="small ltr">' + esc(r.last_login_at || '—') + '</td>' +
+            '<td style="white-space:nowrap"><button class="btn btn-sm btn-light" data-reset="' + esc(r.registrar_id) + '">كود جديد</button> ' +
+            (r.active ? '<button class="btn btn-sm btn-danger-soft" data-act="0" data-rid="' + esc(r.registrar_id) + '">إيقاف الكود</button>'
+                      : '<button class="btn btn-sm btn-ok" data-act="1" data-rid="' + esc(r.registrar_id) + '">تفعيل الكود</button>') +
+            '</td></tr>';
+        }).join('') || '<tr><td colspan="5" class="empty">لا يوجد مُسجِّلون بعد.</td></tr>';
+      });
+    }
+
+    $('copyUrlBtn').addEventListener('click', function () { STAR.copyText($('regUrl').value); });
+
+    function showCode(r, title) {
+      var url = r.registration_url || (A.regs && A.regs.registration_url) || '';
+      var msg = 'رابط تسجيل سباحي STAR:\n' + url + '\n\nكود الدخول الخاص بك: ' + r.code + '\n\nلا تشارك الكود مع أي شخص.';
+      var m = STAR.modal(
+        '<h3>' + esc(title) + '</h3>' +
+        '<p>المُسجِّل: <b>' + esc(r.name) + '</b>' + (r.group_no ? ' · المجموعة <b class="ltr">' + esc(r.group_no) + '</b>' : '') + '</p>' +
+        '<div class="secret">' + esc(r.code) + '</div>' +
+        '<div class="banner locked">⚠️ هذا الكود يظهر مرة واحدة فقط ولا يمكن استرجاعه لاحقًا (محفوظ مشفّرًا). انسخه وأرسله للمُسجِّل الآن.</div>' +
+        '<div class="actions" style="flex-direction:column">' +
+        '<button class="btn btn-primary" data-copy-msg>نسخ رسالة جاهزة (الرابط + الكود)</button>' +
+        '<button class="btn btn-light" data-copy-code>نسخ الكود فقط</button>' +
+        '<button class="btn btn-ghost" data-close>تم، إغلاق</button></div>');
+      m.el.addEventListener('click', function (e) {
+        if (e.target.closest('[data-copy-msg]')) STAR.copyText(msg);
+        if (e.target.closest('[data-copy-code]')) STAR.copyText(r.code);
+      });
+    }
+
+    $('newRegForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = $('newRegName').value.trim();
+      $('f_name').classList.remove('invalid');
+      if (name.length < 2) { $('f_name').classList.add('invalid'); $('f_name').querySelector('.err').textContent = 'اكتب اسم المُسجِّل.'; return; }
+      var btn = $('newRegBtn');
+      STAR.busy(btn, true, 'جارٍ الإنشاء...');
+      STAR.call('adm.createRegistrar', { name: name, notes: $('newRegNotes').value.trim() }).then(function (r) {
+        STAR.busy(btn, false);
+        $('newRegName').value = ''; $('newRegNotes').value = '';
+        showCode(r, 'تم إنشاء المُسجِّل ومجموعته');
+        loadRegistrars();
+      }).catch(function (err) { STAR.busy(btn, false); STAR.toast(err.message, 'err'); });
+    });
+
+    $('regRows').addEventListener('click', function (e) {
+      var rs = e.target.closest('[data-reset]');
+      var ac = e.target.closest('[data-act]');
+      if (rs) {
+        var id = rs.getAttribute('data-reset');
+        STAR.confirmBox({
+          title: 'إصدار كود جديد',
+          message: 'سيتوقف الكود القديم فورًا وسيتم إخراج المُسجِّل من أي جلسة مفتوحة. بيانات المجموعة لن تتأثر.',
+          ok: 'إصدار كود جديد', danger: true
+        }).then(function (yes) {
+          if (!yes) return;
+          STAR.busy(rs, true, '...');
+          STAR.call('adm.resetRegistrarCode', { registrar_id: id }).then(function (r) {
+            STAR.busy(rs, false); showCode(r, 'الكود الجديد'); loadRegistrars();
+          }).catch(function (err) { STAR.busy(rs, false); STAR.toast(err.message, 'err'); });
+        });
+      }
+      if (ac) {
+        var on = ac.getAttribute('data-act') === '1';
+        STAR.confirmBox({
+          title: on ? 'تفعيل الكود' : 'إيقاف الكود',
+          message: on ? 'سيتمكن المُسجِّل من الدخول مرة أخرى بنفس الكود.' : 'لن يتمكن المُسجِّل من الدخول، وسيتم إخراجه من أي جلسة مفتوحة. بيانات المجموعة تبقى محفوظة.',
+          ok: on ? 'تفعيل' : 'إيقاف', danger: !on
+        }).then(function (yes) {
+          if (!yes) return;
+          STAR.busy(ac, true, '...');
+          STAR.call('adm.setRegistrarActive', { registrar_id: ac.getAttribute('data-rid'), active: on }).then(function () {
+            STAR.toast(on ? 'تم التفعيل' : 'تم الإيقاف', 'ok'); loadRegistrars();
+          }).catch(function (err) { STAR.busy(ac, false); STAR.toast(err.message, 'err'); });
+        });
+      }
+    });
+
+    /* ---------------- الاختبارات ---------------- */
+    function testLabel(t) { return t.test_no + ' · ' + t.name + (t.test_date ? ' (' + t.test_date + ')' : '') + (t.status === 'OPEN' ? ' ✅' : ''); }
+    function renderTestBar(d) {
+      if (d.test) A.testId = d.test.test_id;
+      $('testSel').innerHTML = d.tests.map(function (t) {
+        return '<option value="' + esc(t.test_id) + '"' + (d.test && t.test_id === d.test.test_id ? ' selected' : '') + '>' + esc(testLabel(t)) + '</option>';
+      }).join('') || '<option value="">لا توجد اختبارات</option>';
+      var open = d.test && d.test.status === 'OPEN';
+      $('testBadge').className = 'badge dot ' + (open ? 'open' : 'locked');
+      $('testBadge').textContent = !d.test ? '—' : (open ? 'التسجيل مفتوح' : 'التسجيل مغلق');
+      $('testToggleBtn').classList.toggle('hidden', !d.test);
+      $('testEditBtn').classList.toggle('hidden', !d.test);
+      $('testToggleBtn').textContent = open ? '⏸️ إغلاق التسجيل' : '▶️ فتح التسجيل في هذا الاختبار';
+    }
+    $('testSel').addEventListener('change', function () {
+      A.testId = $('testSel').value; A.fedDateFor = null;
+      var p = loadOverview();
+      if (A.tab === 'federation') p = p.then(loadFederation);
+      if (A.tab === 'assess') p = p.then(loadAssess);
+      p.catch(function (err) { STAR.toast(err.message, 'err'); });
+    });
+    function testForm(title, t, isNew) {
+      return STAR.modal(
+        '<h3>' + esc(title) + '</h3>' +
+        '<div class="field" id="tf_name"><label>اسم الاختبار</label><input id="tName" type="text" maxlength="80" placeholder="مثال: اختبار ستار يناير" value="' + esc(t ? t.name : '') + '"><div class="err"></div></div>' +
+        '<div class="field" id="tf_date"><label>تاريخ الاختبار</label><input id="tDate" type="text" class="ltr" inputmode="numeric" maxlength="12" placeholder="مثال: 3/12/2026" value="' + esc(t ? t.test_date : '') + '"><div class="err"></div></div>' +
+        (isNew ? '<label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="tUnlock" checked style="width:20px;height:20px"> فتح التعديلات لكل المجموعات الموقوفة</label>' +
+          '<div class="small muted" style="margin-bottom:10px">التسجيل في الاختبار المفتوح الحالي هيتقفل، وبياناته هتفضل محفوظة. المُسجِّلون هيسجّلوا في الاختبار الجديد بنفس أكوادهم.</div>' : '') +
+        '<div class="actions"><button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button></div>');
+    }
+    function submitTest(m, action, extra, okMsg) {
+      var name = m.el.querySelector('#tName').value.trim();
+      var date = STAR.toLatinDigits(m.el.querySelector('#tDate').value.trim());
+      m.el.querySelector('#tf_name').classList.toggle('invalid', name.length < 2);
+      m.el.querySelector('#tf_name .err').textContent = 'اكتب اسم الاختبار.';
+      var badDate = date && !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date);
+      m.el.querySelector('#tf_date').classList.toggle('invalid', !!badDate);
+      m.el.querySelector('#tf_date .err').textContent = 'اكتب التاريخ بالشكل 3/12/2026.';
+      if (name.length < 2 || badDate) return;
+      var btn = m.el.querySelector('[data-save]');
+      STAR.busy(btn, true, '...');
+      var payload = Object.assign({ name: name, test_date: date }, extra);
+      STAR.call(action, payload).then(function (r) {
+        m.close(); A.testId = r.test.test_id; A.fedDateFor = null;
+        STAR.toast(okMsg + (r.unlocked_groups ? ' وتم فتح التعديلات لـ ' + r.unlocked_groups + ' مجموعة' : ''), 'ok');
+        reloadTab(false); if (A.tab !== 'groups') loadOverview();
+      }).catch(function (err) { STAR.busy(btn, false); STAR.toast(err.message, 'err'); });
+    }
+    $('newTestBtn').addEventListener('click', function () {
+      var m = testForm('اختبار جديد', null, true);
+      m.el.querySelector('[data-save]').addEventListener('click', function () {
+        submitTest(m, 'adm.createTest', { unlock_all: m.el.querySelector('#tUnlock').checked }, 'تم إنشاء الاختبار وفتح التسجيل فيه');
+      });
+    });
+    $('testEditBtn').addEventListener('click', function () {
+      var t = A.overview && A.overview.test; if (!t) return;
+      var m = testForm('تعديل الاختبار', t, false);
+      m.el.querySelector('[data-save]').addEventListener('click', function () {
+        submitTest(m, 'adm.updateTest', { test_id: t.test_id }, 'تم الحفظ');
+      });
+    });
+    $('testToggleBtn').addEventListener('click', function () {
+      var t = A.overview && A.overview.test; if (!t) return;
+      var open = t.status === 'OPEN';
+      STAR.confirmBox({
+        title: open ? 'إغلاق التسجيل' : 'فتح التسجيل',
+        html: '<p><b>' + esc(t.name) + '</b></p>' + (open ? '<p>المُسجِّلون مش هيقدروا يضيفوا أو يعدلوا لحد ما تفتح اختبار.</p>'
+          : '<p>المُسجِّلون هيسجّلوا في الاختبار ده. لو فيه اختبار تاني مفتوح هيتقفل تسجيله.</p>'),
+        ok: open ? 'إغلاق التسجيل' : 'فتح التسجيل', danger: open
+      }).then(function (yes) {
+        if (!yes) return;
+        STAR.call('adm.setTestStatus', { test_id: t.test_id, status: open ? 'CLOSED' : 'OPEN' }).then(function () {
+          STAR.toast(open ? 'تم إغلاق التسجيل' : 'تم فتح التسجيل', 'ok'); loadOverview();
+        }).catch(function (err) { STAR.toast(err.message, 'err'); });
+      });
+    });
+
+    /* ---------------- كشف الاتحاد ---------------- */
+    var FED_PENDING_KEY = 'star_fed_req';
+    function loadFederation() {
+      var ensure = A.overview ? Promise.resolve() : loadOverview();
+      return ensure.then(function () { return STAR.call('adm.fedPreview', { scope: $('fedScope').value, test_id: A.testId }); }).then(function (d) {
+        A.fed = d;
+        if (d.test && d.test.test_date && A.fedDateFor !== d.test.test_id) { $('fedDate').value = d.test.test_date; A.fedDateFor = d.test.test_id; }
+        var ok = d.match;
+        $('fedCheck').innerHTML =
+          '<div class="d"><div class="small muted">السباحون (المجموعات / الكشف)</div><div class="c">' + d.before.total + ' / ' + d.after.total + '</div></div>' +
+          '<div class="d"><div class="small muted">إجمالي النجوم (المجموعات / الكشف)</div><div class="c">' + d.before.total_stars + ' / ' + d.after.total_stars + '</div></div>' +
+          '<div class="d"><div class="small muted">مطابقة الإجماليات</div><div class="c">' + (ok ? '✅ متطابقة' : '❌ غير متطابقة') + '</div></div>';
+        var w = [];
+        if ($('fedScope').value === 'all' && d.open_groups) w.push('يوجد ' + d.open_groups + ' مجموعة تعديلاتها مفتوحة، يعني ممكن بياناتها تتغير بعد الإصدار. يمكنك إيقاف تعديلاتها أولًا من تبويب المجموعات.');
+        if (d.skipped_open.length) w.push('مجموعات لن تدخل الكشف لأن تعديلاتها مفتوحة: ' + d.skipped_open.map(function (g) { return g.group_no + ' (' + g.registrar_name + '، ' + g.count + ' سباح)'; }).join('، '));
+        if (d.cross_group_duplicates.length) w.push('تنبيه تكرار بين مجموعات مختلفة (لم يُحذف أي شيء): ' + d.cross_group_duplicates.map(function (x) { return x.full_name + ' ' + x.birth_year + ' [' + x.groups.join(' و ') + ']'; }).join('، '));
+        $('fedWarn').innerHTML = w.map(function (t) { return '<div class="banner locked" style="margin-bottom:8px">' + esc(t) + '</div>'; }).join('');
+        $('fedCount').textContent = d.rows.length;
+        $('fedPages').textContent = 'عدد الصفحات: ' + (d.rows.length ? d.pages : 0) + ' (' + d.rows_per_page + ' في الصفحة)';
+        var html = '', per = d.rows_per_page;
+        d.rows.forEach(function (r, i) {
+          if (i % per === 0) html += '<tr><td colspan="7" class="small muted" style="background:#f6fafc"><b>صفحة ' + (i / per + 1) + '</b></td></tr>';
+          html += '<tr><td>' + r.serial + '</td><td>' + esc(r.full_name) + '</td><td class="ltr">' + r.birth_year + '</td>' +
+            '<td><span class="ltr">' + esc(r.star_choice) + '</span></td><td>' + r.star_count + '</td><td class="ltr small">' + esc(r.group_no) + '</td>' +
+            '<td class="small" style="white-space:nowrap">' + esc(r.sheet) + '</td></tr>';
+        });
+        $('fedRows').innerHTML = html || '<tr><td colspan="7" class="empty">لا يوجد سباحون.</td></tr>';
+        $('fedGenBtn').disabled = !d.rows.length || !ok;
+        $('fedVersions').innerHTML = d.versions.map(function (v) {
+          return '<div class="v"><div><b>الإصدار ' + v.version_no + '</b> <span class="small muted">· اختبار <span class="ltr">' + esc(v.test_date) + '</span> · ' +
+            v.swimmer_count + ' سباح · ' + v.total_stars + ' نجمة · <span class="ltr">' + esc(v.created_at) + '</span></span></div>' +
+            '<div style="display:flex;gap:6px">' + (v.sheet_url ? '<a class="btn btn-sm btn-light" target="_blank" rel="noopener" href="' + esc(v.sheet_url) + '">الشيت</a>' : '') +
+            '<button class="btn btn-sm btn-ghost" data-fed="' + esc(v.fed_id) + '">PDF</button></div></div>';
+        }).join('') || '<div class="small muted">لا توجد إصدارات بعد.</div>';
+      });
+    }
+
+    $('fedScope').addEventListener('change', function () { reloadTab(false); });
+
+    function showFedResult(res) {
+      var dl = STAR.downloadPdf(res, 'كشف الاتحاد – الإصدار رقم ' + res.version_no);
+      if (res.sheet_url) {
+        var acts = document.querySelector('.modal .actions');
+        if (acts) {
+          var a = document.createElement('a');
+          a.className = 'btn btn-light'; a.target = '_blank'; a.rel = 'noopener'; a.href = res.sheet_url;
+          a.textContent = '📊 فتح نسخة Google Sheet';
+          acts.insertBefore(a, acts.lastElementChild);
+        }
+      }
+      return dl;
+    }
+
+    $('fedGenBtn').addEventListener('click', function () {
+      var date = STAR.toLatinDigits($('fedDate').value.trim());
+      $('f_test_date').classList.remove('invalid');
+      if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date)) {
+        $('f_test_date').classList.add('invalid'); $('f_test_date').querySelector('.err').textContent = 'اكتب التاريخ بالشكل 3/12/2026.'; return;
+      }
+      var d = A.fed;
+      STAR.confirmBox({
+        title: 'إصدار كشف الاتحاد',
+        html: '<p>تاريخ الاختبار: <b class="ltr">' + esc(date) + '</b></p><p>عدد السباحين: <b>' + d.after.total + '</b> · إجمالي النجوم: <b>' + d.after.total_stars + '</b> · عدد الصفحات: <b>' + d.pages + '</b></p><p class="small muted">سيتم حفظ نسخة جديدة (شيت + PDF) في مجلد "كشوف الاتحاد" على Drive، والإصدارات السابقة تبقى كما هي.</p>',
+        ok: 'إصدار'
+      }).then(function (yes) {
+        if (!yes) return;
+        var btn = $('fedGenBtn');
+        var reqId = STAR.load(FED_PENDING_KEY) || STAR.newRequestId();
+        STAR.store(FED_PENDING_KEY, reqId);
+        STAR.busy(btn, true, 'جارٍ إصدار الكشف...');
+        STAR.call('adm.fedGenerate', { test_date: date, scope: $('fedScope').value, client_request_id: reqId, test_id: A.testId }).then(function (res) {
+          STAR.store(FED_PENDING_KEY, null);
+          STAR.busy(btn, false);
+          showFedResult(res);
+          loadFederation();
+        }).catch(function (err) {
+          if (err.code === 'VALIDATION' || err.code === 'EMPTY' || err.code === 'TOTALS_MISMATCH') STAR.store(FED_PENDING_KEY, null);
+          STAR.busy(btn, false); STAR.toast(err.message, 'err');
+        });
+      });
+    });
+
+    $('fedVersions').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fed]');
+      if (!b) return;
+      STAR.busy(b, true, '...');
+      STAR.call('adm.fedDownload', { fed_id: b.getAttribute('data-fed') }).then(function (res) {
+        STAR.busy(b, false); showFedResult(res);
+      }).catch(function (err) { STAR.busy(b, false); STAR.toast(err.message, 'err'); });
+    });
+
+    /* ---------------- كشوف التقييم ---------------- */
+    var AS_PENDING_KEY = 'star_assess_req';
+    var STAR_LABEL = { STAR1: 'STAR1', STAR2: 'STAR2', STAR4: 'STAR4' };
+    function loadAssess() {
+      var ensure = A.overview ? Promise.resolve() : loadOverview();
+      return ensure.then(function () { return STAR.call('adm.assessPreview', { test_id: A.testId }); }).then(function (d) {
+        A.assess = d;
+        if (A.asFor !== (d.test && d.test.test_id)) {
+          A.asFor = d.test && d.test.test_id;
+          if (d.test && d.test.test_date) $('asDate').value = d.test.test_date;
+        }
+        if (!$('asClub').value && d.club_name) $('asClub').value = d.club_name;
+        $('asCheck').innerHTML =
+          '<div class="d"><div class="small muted">STAR1</div><div class="c">' + d.per_star.STAR1 + '</div></div>' +
+          '<div class="d"><div class="small muted">STAR2</div><div class="c">' + d.per_star.STAR2 + '</div></div>' +
+          '<div class="d"><div class="small muted">STAR4</div><div class="c">' + d.per_star.STAR4 + '</div></div>' +
+          '<div class="d"><div class="small muted">الإجمالي (الاتحاد / التقييم)</div><div class="c">' + d.total + ' / ' + d.distributed + '</div></div>' +
+          '<div class="d"><div class="small muted">مطابقة</div><div class="c">' + (d.match ? '✅' : '❌') + '</div></div>';
+        if (d.template_ok === false) $('asCheck').innerHTML += '<div class="d" style="flex-basis:100%"><div class="c small" style="color:#b42318">ملف التقييم الرسمي غير مربوط بالنظام أو لا يمكن فتحه.</div></div>';
+        $('asTabCount').textContent = d.tabs.length;
+        $('asRows').innerHTML = d.tabs.map(function (t) {
+          return '<tr><td class="ltr"><b>' + esc(t.name) + '</b></td><td>( ' + t.group_no + ' )</td><td>' + t.count + '</td><td class="small">' + esc(t.first) + '</td><td class="small">' + esc(t.last) + '</td></tr>';
+        }).join('') || '<tr><td colspan="5" class="empty">لا يوجد سباحون في هذا الاختبار.</td></tr>';
+        $('asGenBtn').disabled = !d.tabs.length || !d.match || d.template_ok === false;
+        $('asVersions').innerHTML = d.versions.map(function (v) {
+          return '<div class="v"><div><b>الإصدار ' + v.version_no + '</b> <span class="small muted">· ' + esc(v.club_name) + ' · <span class="ltr">' + esc(v.test_date) + '</span> · ' +
+            v.swimmer_count + ' سباح · ' + v.tab_count + ' تاب · <span class="ltr">' + esc(v.created_at) + '</span></span></div>' +
+            '<div style="display:flex;gap:6px">' + (v.sheet_url ? '<a class="btn btn-sm btn-light" target="_blank" rel="noopener" href="' + esc(v.sheet_url) + '">الشيت</a>' : '') +
+            '<button class="btn btn-sm btn-ghost" data-as="' + esc(v.assess_id) + '">PDF</button></div></div>';
+        }).join('') || '<div class="small muted">لا توجد إصدارات بعد.</div>';
+      });
+    }
+    function showAsResult(res) {
+      STAR.downloadPdf(res, 'كشوف التقييم – الإصدار رقم ' + res.version_no);
+      if (res.sheet_url) {
+        var acts = document.querySelector('.modal .actions');
+        if (acts) {
+          var a = document.createElement('a');
+          a.className = 'btn btn-light'; a.target = '_blank'; a.rel = 'noopener'; a.href = res.sheet_url;
+          a.textContent = '📊 فتح نسخة Google Sheet';
+          acts.insertBefore(a, acts.lastElementChild);
+        }
+      }
+    }
+    $('asGenBtn').addEventListener('click', function () {
+      var date = STAR.toLatinDigits($('asDate').value.trim());
+      var club = $('asClub').value.trim();
+      $('f_as_date').classList.remove('invalid'); $('f_as_club').classList.remove('invalid');
+      if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date)) { $('f_as_date').classList.add('invalid'); $('f_as_date').querySelector('.err').textContent = 'اكتب التاريخ بالشكل 3/12/2026.'; return; }
+      if (club.length < 2) { $('f_as_club').classList.add('invalid'); $('f_as_club').querySelector('.err').textContent = 'اكتب اسم النادي.'; return; }
+      var d = A.assess;
+      STAR.confirmBox({
+        title: 'إصدار كشوف التقييم',
+        html: '<p>النادي: <b>' + esc(club) + '</b> · التاريخ: <b class="ltr">' + esc(date) + '</b></p><p>' + d.distributed + ' سباح في ' + d.tabs.length + ' تاب.</p><p class="small muted">سيتم حفظ نسخة جديدة (شيت + PDF) في مجلد "كشوف التقييم" على Drive.</p>',
+        ok: 'إصدار'
+      }).then(function (yes) {
+        if (!yes) return;
+        var btn = $('asGenBtn');
+        var reqId = STAR.load(AS_PENDING_KEY) || STAR.newRequestId();
+        STAR.store(AS_PENDING_KEY, reqId);
+        STAR.busy(btn, true, 'جارٍ إصدار الكشوف...');
+        STAR.call('adm.assessGenerate', { test_id: A.testId, test_date: date, club_name: club, client_request_id: reqId }).then(function (res) {
+          STAR.store(AS_PENDING_KEY, null); STAR.busy(btn, false); showAsResult(res); loadAssess();
+        }).catch(function (err) {
+          if (['VALIDATION', 'EMPTY', 'TOTALS_MISMATCH'].indexOf(err.code) !== -1) STAR.store(AS_PENDING_KEY, null);
+          STAR.busy(btn, false); STAR.toast(err.message, 'err');
+        });
+      });
+    });
+    $('asVersions').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-as]'); if (!b) return;
+      STAR.busy(b, true, '...');
+      STAR.call('adm.assessDownload', { assess_id: b.getAttribute('data-as') }).then(function (res) { STAR.busy(b, false); showAsResult(res); })
+        .catch(function (err) { STAR.busy(b, false); STAR.toast(err.message, 'err'); });
+    });
+
+    /* ---------------- سجل المراجعة ---------------- */
+    function detailsText(raw) {
+      if (!raw) return '';
+      try {
+        var o = JSON.parse(raw);
+        if (o.before && o.after && o.before.full_name !== undefined) {
+          return 'قبل: ' + o.before.full_name + ' / ' + o.before.birth_year + ' / ' + o.before.star_choice +
+                 ' ← بعد: ' + o.after.full_name + ' / ' + o.after.birth_year + ' / ' + o.after.star_choice;
+        }
+        var parts = [];
+        if (o.full_name) parts.push(o.full_name);
+        if (o.birth_year) parts.push(o.birth_year);
+        if (o.star_choice) parts.push(o.star_choice);
+        if (o.version_no) parts.push('الإصدار ' + o.version_no + ' (' + o.swimmer_count + ' سباح)');
+        if (o.name && !o.full_name) parts.push(o.name);
+        if (o.duplicate_confirmed) parts.push('تكرار مؤكَّد');
+        return parts.join(' / ') || raw;
+      } catch (e) { return raw; }
+    }
+
+    function loadAudit() {
+      return STAR.call('adm.auditLog', { limit: 300 }).then(function (d) {
+        $('auditTotal').textContent = 'إجمالي السجلات: ' + d.total;
+        $('auditRows').innerHTML = d.entries.map(function (r) {
+          return '<tr><td class="small ltr" style="white-space:nowrap">' + esc(r.timestamp) + '</td>' +
+            '<td>' + esc(ACTOR[r.actor_type] || r.actor_type) + ': ' + esc(r.actor_name) + '</td>' +
+            '<td>' + esc(ACTIONS[r.action] || r.action) + '</td>' +
+            '<td class="ltr">' + esc(r.group_no) + '</td>' +
+            '<td class="small">' + esc(detailsText(r.details)) + '</td></tr>';
+        }).join('') || '<tr><td colspan="5" class="empty">لا توجد سجلات.</td></tr>';
+      });
+    }
+
+    STAR.watchConnection('offlineBanner');
+    boot();
+  })();
+  </script>
+</body>
+</html>

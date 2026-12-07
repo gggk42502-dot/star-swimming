@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>STAR | تسجيل السباحين</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b3b5c;
+    --navy-2: #12507a;
+    --teal: #0e7490;
+    --aqua: #e3f2f6;
+    --aqua-2: #f2f8fa;
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --text: #1b2a3a;
+    --muted: #5d6e7f;
+    --line: #dbe5ec;
+    --ok: #15803d;
+    --ok-bg: #e8f6ee;
+    --warn: #b45309;
+    --warn-bg: #fdf3e3;
+    --danger: #b91c1c;
+    --danger-bg: #fdecec;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(11,59,92,.06), 0 4px 14px rgba(11,59,92,.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg); color: var(--text); direction: rtl;
+    font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%;
+  }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  /* الشريط العلوي */
+  .topbar {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, var(--teal) 100%);
+    color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20;
+    box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  }
+  .topbar .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 1100px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .logo {
+    width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,.16);
+    display: grid; place-items: center; font-weight: 700; font-size: 18px;
+  }
+  .brand .t1 { font-weight: 700; font-size: 16px; line-height: 1.2; }
+  .brand .t2 { font-size: 12px; opacity: .85; }
+  .topbar .btn-ghost { color: #fff; border-color: rgba(255,255,255,.4); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 14px 14px 90px; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px; margin-bottom: 14px; border: 1px solid var(--line);
+  }
+  .card h2 { font-size: 17px; margin: 0 0 12px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .links { display: grid; gap: 10px; }
+  .lnk { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; min-height: 56px; border: 1px solid #d5e6f0; border-radius: 12px; text-decoration: none; color: var(--navy); background: #fff; }
+  .lnk:hover, .lnk:focus-visible { border-color: var(--teal); }
+  .card h2 .count { background: var(--aqua); color: var(--teal); border-radius: 999px; padding: 0 10px; font-size: 14px; }
+
+  /* الأزرار */
+  .btn {
+    font-family: inherit; font-size: 16px; font-weight: 600; border-radius: 12px; border: 1px solid transparent;
+    padding: 12px 18px; min-height: 48px; cursor: pointer; display: inline-flex; align-items: center;
+    justify-content: center; gap: 8px; transition: transform .05s, opacity .15s, background .15s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-primary:hover { background: #0c6680; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-light { background: var(--aqua); color: var(--navy); }
+  .btn-ghost { background: transparent; border-color: var(--line); color: var(--navy); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger-soft { background: var(--danger-bg); color: var(--danger); }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-sm { min-height: 40px; padding: 8px 14px; font-size: 14px; border-radius: 10px; }
+  .btn-block { width: 100%; }
+  .btn .spin { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  .btn-light .spin, .btn-ghost .spin, .btn-danger-soft .spin { border-color: rgba(11,59,92,.25); border-top-color: var(--navy); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* النماذج */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
+  .field .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .field .err { font-size: 13px; color: var(--danger); margin-top: 4px; display: none; }
+  .field.invalid .err { display: block; }
+  .field.invalid input { border-color: var(--danger); background: #fffafa; }
+  input[type=text], input[type=search], input[type=password], input[type=tel], textarea, select {
+    width: 100%; font-family: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--text); min-height: 50px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14,116,144,.15); }
+  .code-input { text-align: center; letter-spacing: 3px; font-size: 22px !important; font-weight: 700; direction: ltr; text-transform: uppercase; }
+
+  /* اختيار النجوم */
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choice {
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer;
+    background: #fff; user-select: none; min-height: 64px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .choice .v { font-weight: 700; font-size: 18px; direction: ltr; color: var(--navy); }
+  .choice .s { font-size: 12px; color: var(--muted); }
+  .choice.selected { border-color: var(--teal); background: var(--aqua); box-shadow: inset 0 0 0 1px var(--teal); }
+  .choice.selected .s { color: var(--teal); }
+  .field.invalid .choices .choice { border-color: #f1b4b4; }
+
+  /* الإحصائيات */
+  .stats { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .stat-total { background: linear-gradient(135deg, var(--teal), var(--navy-2)); color: #fff; border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .stat-total .n { font-size: 32px; font-weight: 700; line-height: 1; }
+  .dist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dist .d { background: var(--aqua-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; }
+  .dist .d .k { direction: ltr; font-weight: 700; color: var(--navy); font-size: 14px; }
+  .dist .d .c { font-size: 20px; font-weight: 700; color: var(--teal); }
+
+  /* قائمة السباحين */
+  .swimmer {
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line);
+    border-radius: 12px; margin-bottom: 8px; background: #fff;
+  }
+  .swimmer.editing { border-color: var(--teal); background: var(--aqua-2); }
+  .swimmer .num { min-width: 34px; height: 34px; border-radius: 10px; background: var(--aqua); color: var(--navy); font-weight: 700; display: grid; place-items: center; }
+  .swimmer .body { flex: 1; min-width: 0; }
+  .swimmer .nm { font-weight: 600; word-break: break-word; }
+  .swimmer .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tag { font-size: 13px; background: var(--aqua-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; color: var(--navy); }
+  .tag.star { background: #fff7e0; border-color: #f3dc9b; color: #7a5a00; }
+  .swimmer .acts { display: flex; flex-direction: column; gap: 6px; }
+
+  /* شارات الحالة */
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .badge.open { background: var(--ok-bg); color: var(--ok); }
+  .badge.locked { background: var(--danger-bg); color: var(--danger); }
+  .badge.dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+  .banner { border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-weight: 500; display: flex; gap: 10px; align-items: flex-start; }
+  .banner.locked { background: var(--danger-bg); color: var(--danger); border: 1px solid #f3c2c2; }
+  .banner.offline { background: var(--warn-bg); color: var(--warn); border: 1px solid #f0d3a2; }
+  .banner.info { background: var(--aqua); color: var(--navy); border: 1px solid #bfe0e8; }
+
+  /* شاشة الدخول */
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; background: linear-gradient(160deg, var(--navy) 0%, var(--teal) 100%); }
+  .login-card { background: #fff; border-radius: 18px; padding: 26px 20px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+  .login-card .logo-big { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 10px; background: linear-gradient(135deg, var(--teal), var(--navy)); color: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 700; }
+  .login-card h1 { text-align: center; font-size: 20px; margin: 0; color: var(--navy); }
+  .login-card p.sub { text-align: center; color: var(--muted); margin: 4px 0 20px; font-size: 14px; }
+
+  /* رسائل منبثقة */
+  #toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 100; display: flex; flex-direction: column; gap: 8px; width: calc(100% - 24px); max-width: 480px; }
+  .toast { padding: 12px 16px; border-radius: 12px; color: #fff; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.2); animation: tin .2s ease-out; }
+  .toast.ok { background: var(--ok); } .toast.err { background: var(--danger); } .toast.info { background: var(--navy); } .toast.warn { background: var(--warn); }
+  @keyframes tin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* نافذة التأكيد */
+  .modal-bg { position: fixed; inset: 0; background: rgba(10,30,45,.5); z-index: 90; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+  .modal { background: #fff; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 20px 18px; max-height: 90vh; overflow: auto; animation: tin .18s ease-out; }
+  .modal.wide { max-width: 900px; }
+  .modal h3 { margin: 0 0 8px; color: var(--navy); font-size: 18px; }
+  .modal .actions { display: flex; gap: 10px; margin-top: 18px; }
+  .modal .actions .btn { flex: 1; }
+  @media (min-width: 640px) { .modal-bg { align-items: center; padding: 20px; } .modal { border-radius: 18px; } }
+
+  /* تحميل الصفحة */
+  #pageLoading { position: fixed; inset: 0; background: rgba(244,247,249,.85); z-index: 80; display: grid; place-items: center; }
+  .loader { width: 44px; height: 44px; border: 4px solid var(--aqua); border-top-color: var(--teal); border-radius: 50%; animation: spin .8s linear infinite; }
+
+  .versions .v { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .versions .v:last-child { border-bottom: 0; }
+  .empty { text-align: center; color: var(--muted); padding: 18px 8px; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+  /* جداول الإدارة */
+  .tbl-wrap { overflow-x: auto; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.tbl th { background: var(--aqua-2); color: var(--navy); text-align: right; padding: 8px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  table.tbl td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+  .tabs { display: flex; gap: 6px; background: #fff; padding: 6px; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto; flex-wrap: wrap; }
+  .tabs button { flex: 1 1 auto; font-family: inherit; font-size: 15px; font-weight: 600; border: 0; background: transparent; color: var(--muted); padding: 10px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; min-height: 44px; }
+  .tabs button.active { background: var(--navy); color: #fff; }
+
+  .gcard { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fff; margin-bottom: 10px; }
+  .gcard .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .gcard .gno { font-weight: 700; font-size: 18px; color: var(--navy); direction: ltr; }
+  .gcard .kv { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; margin: 10px 0; font-size: 14px; }
+  .gcard .kv b { color: var(--navy); }
+  .mini-dist { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .mini-dist span { font-size: 12px; background: var(--aqua-2); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+  .mini-dist span b { direction: ltr; display: inline-block; }
+  .gcard .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .gcard .acts .btn { flex: 1; min-width: 140px; }
+  .secret { background: var(--navy); color: #fff; border-radius: 12px; padding: 16px; text-align: center; font-size: 26px; letter-spacing: 3px; font-weight: 700; direction: ltr; margin: 12px 0; user-select: all; }
+  .copybox { display: flex; gap: 8px; } .copybox input { direction: ltr; font-size: 14px; }
+
+  @media (min-width: 760px) {
+    .grid-2 { grid-template-columns: 1.05fr 1fr; align-items: start; }
+    .stats { grid-template-columns: 1fr 2fr; }
+    .dist { grid-template-columns: repeat(6, 1fr); }
+    .gcard .kv { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+
+</head>
+<body>
+  <div id="pageLoading" class="hidden"><div class="loader"></div></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- ====================== شاشة الدخول ====================== -->
+  <section id="loginView" class="login-wrap hidden">
+    <div class="login-card">
+      <div class="logo-big">S</div>
+      <h1>تسجيل سباحي اختبار STAR</h1>
+      <form id="loginForm" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="codeInput">كود الدخول الخاص بك</label>
+          <input id="codeInput" class="code-input" type="text" inputmode="text" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XX" maxlength="20">
+          <div class="hint">الكود تحصل عليه من الإدارة. إذا خرجت أو أغلقت الصفحة، ادخل بنفس الكود لتعود إلى مجموعتك وتكمل من آخر بيانات محفوظة.</div>
+        </div>
+        <div id="loginErr" class="banner locked hidden"></div>
+        <button class="btn btn-primary btn-block" type="submit" id="loginBtn">دخول</button>
+        <button class="btn btn-ghost btn-block hidden" type="button" id="retryBtn" style="margin-top:8px">إعادة المحاولة بدون إدخال الكود</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ====================== شاشة التسجيل ====================== -->
+  <section id="appView" class="hidden">
+    <header class="topbar">
+      <div class="row">
+        <div class="brand">
+          <div class="logo">S</div>
+          <div>
+            <div class="t1">STAR · مجموعة <span id="hdrGroup" class="ltr"></span></div>
+            <div class="t2" id="hdrName"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm btn-ghost" id="refreshBtn" type="button" title="تحديث البيانات">تحديث</button>
+          <button class="btn btn-sm btn-ghost" id="logoutBtn" type="button">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div id="offlineBanner" class="banner offline hidden">⚠️ لا يوجد اتصال بالإنترنت الآن. لن يضيع ما كتبته في النموذج؛ اضغط حفظ بعد عودة الاتصال.</div>
+      <div id="testBanner" class="banner hidden" style="background:#e6f4f8;border:1px solid #b8dbe6;color:#0b3b5c"></div>
+      <div id="lockedBanner" class="banner locked hidden">🔒 التعديلات موقوفة على هذه المجموعة من الإدارة. يمكنك عرض البيانات وتنزيل الإصدارات السابقة فقط.</div>
+
+      <!-- الإحصائيات -->
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px">
+          <h2 style="margin:0">ملخص المجموعة</h2>
+          <span id="statusBadge" class="badge dot open">التعديلات مفتوحة</span>
+        </div>
+        <div class="stats">
+          <div class="stat-total">
+            <div>إجمالي السباحين</div>
+            <div class="n" id="statTotal">0</div>
+          </div>
+          <div class="dist" id="statDist"></div>
+        </div>
+        <div class="small muted" style="margin-top:8px">آخر حفظ: <span id="lastUpdate" class="ltr">—</span></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <!-- نموذج الإضافة / التعديل -->
+          <div class="card" id="formCard">
+            <h2 id="formTitle">تسجيل سباح جديد</h2>
+            <div id="formLockedMsg" class="empty hidden">🔒 لا يمكن الإضافة أو التعديل أثناء إيقاف التعديلات.</div>
+            <form id="swimmerForm" novalidate autocomplete="off">
+              <div class="field" id="f_full_name">
+                <label for="inName">الاسم رباعي</label>
+                <input id="inName" type="text" maxlength="120" placeholder="مثال: محمد أحمد علي حسن" autocomplete="off">
+                <div class="hint" id="nameHint">اكتب أربعة أسماء على الأقل.</div>
+                <div class="err"></div>
+              </div>
+              <div class="field" id="f_birth_year">
+                <label for="inYear">سنة الميلاد</label>
+                <input id="inYear" type="tel" inputmode="numeric" maxlength="4" placeholder="مثال: 2015" class="ltr" style="text-align:center;width:100%">
+                <div class="hint">السنة فقط (4 أرقام). لا نحتاج اليوم أو الشهر.</div>
+                <div class="err"></div>
+              </div>
+              <div class="field" id="f_star_choice">
+                <label>مجموعة النجوم</label>
+                <div class="choices" id="choiceGrid"></div>
+                <div class="err"></div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary" style="flex:2" type="submit" id="saveBtn">حفظ السباح</button>
+                <button class="btn btn-ghost hidden" style="flex:1" type="button" id="cancelEditBtn">إلغاء التعديل</button>
+              </div>
+              <div class="small muted" id="draftNote" style="margin-top:8px"></div>
+            </form>
+          </div>
+
+          <!-- PDF -->
+          <div class="card">
+            <h2>ملف PDF للمجموعة</h2>
+            <p class="small muted" style="margin-top:0">يمكنك إصدار نسخة جديدة في أي وقت بعد أي إضافة أو تعديل أو حذف. كل النسخ السابقة تبقى محفوظة.</p>
+            <button class="btn btn-navy btn-block" type="button" id="pdfBtn">إصدار PDF شامل للمجموعة</button>
+            <div class="versions" id="versions" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <!-- قائمة السباحين -->
+        <div class="card">
+          <h2>السباحون المسجلون <span class="count" id="listCount">0</span></h2>
+          <input id="searchIn" type="search" placeholder="بحث بالاسم أو السنة..." style="margin-bottom:10px">
+          <div id="list"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <script>window.STAR_API_URL = "https://script.google.com/macros/s/AKfycbyoHfFyhjQDsqU45iUZlEEzKteFa_ACQ2ImO6hqU-nt56r9gYgFr-oEE-Ci62XLJyKM/exec"; window.STAR_REG_URL = "https://gggk42502-dot.github.io/star-swimming/";</script>
+  <script>
+/* ============================================================
+ * ClientCommon: دوال مشتركة لواجهتي المُسجِّل والإدارة
+ * ملاحظة: الواجهة لا تتخذ أي قرار أمني؛ كل الصلاحيات تُفحص في الخادم.
+ * ============================================================ */
+var STAR = (function () {
+  var tokenKey = null;
+  var onSessionExpired = null;
+
+  function store(key, val) { try { if (val === null || val === undefined) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function load(key) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+  function init(opts) { tokenKey = opts.tokenKey; onSessionExpired = opts.onSessionExpired; }
+  function token() { return load(tokenKey); }
+  function setToken(t) { store(tokenKey, t); }
+
+  /** استدعاء الخادم. يرجع Promise بالبيانات أو يرفض بخطأ {code, message} */
+  function call(action, payload) {
+    return new Promise(function (resolve, reject) {
+      if (!navigator.onLine) {
+        reject({ code: 'OFFLINE', message: 'لا يوجد اتصال بالإنترنت. بياناتك ما زالت في النموذج، أعد المحاولة عند عودة الاتصال.' });
+        return;
+      }
+      function handle(res) {
+        if (!res) { reject({ code: 'EMPTY', message: 'لم يصل رد من الخادم. حاول مرة أخرى.' }); return; }
+        if (res.ok) { resolve(res.data); return; }
+        var err = res.error || { code: 'UNKNOWN', message: 'حدث خطأ غير معروف.' };
+        if (err.code === 'SESSION_EXPIRED' && onSessionExpired) { setToken(null); onSessionExpired(err.message); }
+        reject(err);
+      }
+      function netFail(e) {
+        reject({ code: 'NETWORK', message: 'تعذر الاتصال بالخادم (قد يكون الإنترنت ضعيفًا). لم تُفقد بياناتك، أعد المحاولة.', detail: String(e && e.message || e) });
+      }
+      function viaScriptRun() {
+        google.script.run.withSuccessHandler(handle).withFailureHandler(netFail).api(action, token(), payload || {});
+      }
+      // الطريق الأساسي: طلب مباشر لا يتأثر بتعدد حسابات Google في المتصفح
+      if (window.STAR_API_URL && window.fetch) {
+        fetch(window.STAR_API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, token: token(), payload: payload || {} })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(handle, function () {
+          // احتياطي: الطريقة التقليدية
+          if (window.google && google.script && google.script.run) viaScriptRun(); else netFail('fetch failed');
+        });
+        return;
+      }
+      viaScriptRun();
+    });
+  }
+
+  function toast(msg, type, ms) {
+    var box = document.getElementById('toasts');
+    if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'toast ' + (type || 'info');
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(function () { el.remove(); }, 300); }, ms || 3500);
+  }
+
+  /** زر بحالة تحميل */
+  function busy(btn, on, label) {
+    if (!btn) return;
+    if (on) {
+      btn.dataset.label = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>' + (label || 'جارٍ التنفيذ...');
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.label) btn.innerHTML = btn.dataset.label;
+    }
+  }
+
+  function pageLoading(on) {
+    var el = document.getElementById('pageLoading');
+    if (el) el.classList.toggle('hidden', !on);
+  }
+
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function toLatinDigits(s) {
+    return String(s || '')
+      .replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); });
+  }
+
+  /** نافذة تأكيد مخصّصة. ترجع Promise<boolean> */
+  function confirmBox(opts) {
+    return new Promise(function (resolve) {
+      var bg = document.createElement('div');
+      bg.className = 'modal-bg';
+      bg.innerHTML =
+        '<div class="modal" role="dialog" aria-modal="true">' +
+        '<h3>' + esc(opts.title || 'تأكيد') + '</h3>' +
+        '<div>' + (opts.html || esc(opts.message || '')) + '</div>' +
+        '<div class="actions">' +
+        '<button class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + '" data-r="1">' + esc(opts.ok || 'تأكيد') + '</button>' +
+        '<button class="btn btn-ghost" data-r="0">' + esc(opts.cancel || 'إلغاء') + '</button>' +
+        '</div></div>';
+      function done(v) { bg.remove(); document.removeEventListener('keydown', onKey); resolve(v); }
+      function onKey(e) { if (e.key === 'Escape') done(false); }
+      bg.addEventListener('click', function (e) {
+        if (e.target === bg) return done(false);
+        var b = e.target.closest('[data-r]');
+        if (b) done(b.getAttribute('data-r') === '1');
+      });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(bg);
+      var first = bg.querySelector('[data-r="1"]'); if (first) first.focus();
+    });
+  }
+
+  /** نافذة عرض محتوى (للتفاصيل) – ترجع دالة الإغلاق */
+  function modal(html, wide) {
+    var bg = document.createElement('div');
+    bg.className = 'modal-bg';
+    bg.innerHTML = '<div class="modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div>';
+    function close() { bg.remove(); }
+    bg.addEventListener('click', function (e) { if (e.target === bg || e.target.closest('[data-close]')) close(); });
+    document.body.appendChild(bg);
+    return { el: bg, close: close };
+  }
+
+  /**
+   * عرض ملف PDF جاهز للتنزيل. نستخدم روابط يضغطها المستخدم بنفسه لأن بعض المتصفحات
+   * (خصوصًا على الموبايل) تمنع التنزيل التلقائي من داخل صفحات Google Apps Script.
+   */
+  function downloadPdf(payload, title) {
+    var bin = atob(payload.base64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var blob = new Blob([bytes], { type: 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    var name = payload.file_name || 'STAR.pdf';
+    var m = modal(
+      '<h3>' + esc(title || ('ملف PDF – الإصدار رقم ' + payload.version_no)) + '</h3>' +
+      '<p class="muted small ltr">' + esc(name) + '</p>' +
+      '<div class="actions" style="flex-direction:column">' +
+      '<a class="btn btn-primary" href="' + url + '" download="' + esc(name) + '">⬇️ تنزيل الملف</a>' +
+      '<a class="btn btn-light" href="' + url + '" target="_blank" rel="noopener">📄 فتح الملف في نافذة جديدة</a>' +
+      '<button class="btn btn-ghost" data-close>إغلاق</button>' +
+      '</div>');
+    var origClose = m.close;
+    m.el.addEventListener('click', function (e) { if (e.target === m.el || e.target.closest('[data-close]')) setTimeout(function () { URL.revokeObjectURL(url); }, 60000); });
+    return { url: url, close: origClose };
+  }
+
+  function newRequestId() {
+    var a = new Uint8Array(12);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { toast('تم النسخ', 'ok', 1500); }, function () { fallbackCopy(text); });
+    }
+    fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); toast('تم النسخ', 'ok', 1500); } catch (e) { toast('انسخ النص يدويًا', 'warn'); }
+    t.remove();
+  }
+
+  function watchConnection(bannerId) {
+    function upd() { var b = document.getElementById(bannerId); if (b) b.classList.toggle('hidden', navigator.onLine); }
+    window.addEventListener('online', function () { upd(); toast('عاد الاتصال بالإنترنت', 'ok', 2000); });
+    window.addEventListener('offline', upd);
+    upd();
+  }
+
+  return {
+    init: init, call: call, token: token, setToken: setToken, store: store, load: load,
+    toast: toast, busy: busy, pageLoading: pageLoading, esc: esc, toLatinDigits: toLatinDigits,
+    confirmBox: confirmBox, modal: modal, downloadPdf: downloadPdf, newRequestId: newRequestId,
+    copyText: copyText, watchConnection: watchConnection
+  };
+})();
+</script>
+
+  <script>
+  (function () {
+    var S = { data: null, editingId: null, choice: '', requestId: null, pdfRequestId: null, draftKey: null };
+    var $ = function (id) { return document.getElementById(id); };
+    var NAME_PART_RE = /^[ء-غف-يً-ْٱ-ۓa-zA-Z'\-]+$/;
+
+    STAR.init({ tokenKey: 'star_reg_token', onSessionExpired: function (msg) { showLogin(msg, false); } });
+
+    /* ---------------- الدخول ---------------- */
+    function showLogin(msg, canRetry) {
+      S.restored = false;
+      // تفريغ النموذج من الشاشة فقط (المسودة المحفوظة على الجهاز تبقى لصاحبها)
+      S.editingId = null; S.requestId = null; S.draftKey = null;
+      $('inName').value = ''; $('inYear').value = '';
+      if ($('choiceGrid').children.length) selectChoice('');
+      $('appView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      $('loginErr').classList.toggle('hidden', !msg);
+      $('loginErr').textContent = msg || '';
+      $('retryBtn').classList.toggle('hidden', !canRetry);
+      STAR.pageLoading(false);
+    }
+
+    function showApp() {
+      $('loginView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      STAR.pageLoading(false);
+    }
+
+    $('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = STAR.toLatinDigits($('codeInput').value).trim();
+      if (code.replace(/[^A-Za-z0-9]/g, '').length < 8) {
+        $('loginErr').textContent = 'اكتب كود الدخول كاملًا كما استلمته من الإدارة.';
+        $('loginErr').classList.remove('hidden');
+        return;
+      }
+      var btn = $('loginBtn');
+      STAR.busy(btn, true, 'جارٍ التحقق...');
+      STAR.call('registrar.login', { code: code }).then(function (res) {
+        STAR.busy(btn, false);
+        STAR.setToken(res.token);
+        $('codeInput').value = '';
+        applyState(res.state);
+        showApp();
+        STAR.toast('مرحبًا ' + res.state.registrar.name, 'ok');
+      }).catch(function (err) {
+        STAR.busy(btn, false);
+        $('loginErr').textContent = err.message;
+        $('loginErr').classList.remove('hidden');
+      });
+    });
+
+    $('retryBtn').addEventListener('click', function () { boot(); });
+
+    $('logoutBtn').addEventListener('click', function () {
+      STAR.confirmBox({ title: 'تسجيل الخروج', message: 'كل البيانات المحفوظة موجودة على الخادم. يمكنك العودة في أي وقت بنفس الكود.', ok: 'خروج' })
+        .then(function (yes) {
+          if (!yes) return;
+          STAR.call('session.logout').catch(function () {}).then(function () {
+            STAR.setToken(null);
+            S.data = null;
+            showLogin('', false);
+          });
+        });
+    });
+
+    $('refreshBtn').addEventListener('click', function () { refresh(true); });
+
+    function boot() {
+      if (!STAR.token()) { showLogin('', false); return; }
+      STAR.pageLoading(true);
+      STAR.call('reg.bootstrap').then(function (state) {
+        applyState(state);
+        showApp();
+      }).catch(function (err) {
+        if (err.code === 'SESSION_EXPIRED') return; // تم عرض شاشة الدخول
+        showLogin(err.message, true);
+      });
+    }
+
+    function refresh(showToast) {
+      return STAR.call('reg.bootstrap').then(function (state) {
+        applyState(state);
+        if (showToast) STAR.toast('تم تحديث البيانات', 'info', 1500);
+      }).catch(function (err) { if (showToast) STAR.toast(err.message, 'err'); });
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && S.data && STAR.token()) refresh(false);
+    });
+
+    /* ---------------- عرض الحالة ---------------- */
+    function noTest() { return S.data && !S.data.test; }
+    function locked() { return S.data && (S.data.group.edit_status === 'LOCKED' || !S.data.test); }
+
+    function applyState(state) {
+      S.data = state;
+      S.draftKey = 'star_draft_' + state.group.group_no + '_' + (state.test ? state.test.test_id : 'none');
+      $('testBanner').classList.toggle('hidden', !state.test);
+      if (state.test) $('testBanner').innerHTML = '📅 التسجيل الآن في: <b>' + STAR.esc(state.test.name) + '</b>' + (state.test.test_date ? ' – <span class="ltr">' + STAR.esc(state.test.test_date) + '</span>' : '');
+      $('hdrGroup').textContent = state.group.group_no;
+      $('hdrName').textContent = 'المُسجِّل: ' + state.registrar.name;
+      $('statTotal').textContent = state.stats.total;
+      $('listCount').textContent = state.stats.total;
+      $('lastUpdate').textContent = state.group.updated_at || '—';
+      $('statDist').innerHTML = state.choices.map(function (c) {
+        return '<div class="d"><div class="k">' + STAR.esc(c) + '</div><div class="c">' + (state.stats.distribution[c] || 0) + '</div></div>';
+      }).join('');
+
+      var isLocked = locked();
+      $('lockedBanner').classList.toggle('hidden', !isLocked);
+      $('lockedBanner').textContent = noTest() ? '⏸️ لا يوجد اختبار مفتوح للتسجيل حاليًا. انتظر حتى تفتح الإدارة اختبارًا جديدًا.'
+        : '🔒 التعديلات موقوفة على هذه المجموعة من الإدارة. يمكنك عرض البيانات وتنزيل الإصدارات السابقة فقط.';
+      $('formLockedMsg').textContent = noTest() ? '⏸️ التسجيل مغلق حتى يُفتح اختبار جديد.' : '🔒 لا يمكن الإضافة أو التعديل أثناء إيقاف التعديلات.';
+      $('statusBadge').className = 'badge dot ' + (isLocked ? 'locked' : 'open');
+      $('statusBadge').textContent = noTest() ? 'التسجيل مغلق' : (isLocked ? 'التعديلات موقوفة' : 'التعديلات مفتوحة');
+      $('swimmerForm').classList.toggle('hidden', isLocked);
+      $('formLockedMsg').classList.toggle('hidden', !isLocked);
+      $('pdfBtn').disabled = isLocked || state.stats.total === 0;
+
+      if (!$('choiceGrid').children.length) buildChoices(state.choices);
+      if (S.editingId && !state.swimmers.some(function (s) { return s.swimmer_id === S.editingId; })) resetForm();
+      if (!S.restored) { restoreDraft(); S.restored = true; }
+      renderList();
+      renderVersions();
+    }
+
+    function buildChoices(choices) {
+      $('choiceGrid').innerHTML = choices.map(function (c) {
+        var n = c.split('+').length;
+        return '<div class="choice" role="radio" tabindex="0" data-c="' + STAR.esc(c) + '">' +
+          '<div class="v">' + STAR.esc(c) + '</div><div class="s">' + n + (n === 1 ? ' نجمة' : (n === 2 ? ' نجمتان' : ' نجوم')) + '</div></div>';
+      }).join('');
+      Array.prototype.forEach.call($('choiceGrid').children, function (el) {
+        el.addEventListener('click', function () { selectChoice(el.getAttribute('data-c')); saveDraft(); });
+        el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectChoice(el.getAttribute('data-c')); saveDraft(); } });
+      });
+    }
+
+    function selectChoice(c) {
+      S.choice = c || '';
+      Array.prototype.forEach.call($('choiceGrid').children, function (el) {
+        var on = el.getAttribute('data-c') === S.choice;
+        el.classList.toggle('selected', on);
+        el.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      if (S.choice) clearFieldErr('star_choice');
+    }
+
+    function renderList() {
+      var q = STAR.toLatinDigits($('searchIn').value).trim();
+      var items = S.data.swimmers.filter(function (s) {
+        return !q || s.full_name.indexOf(q) !== -1 || String(s.birth_year).indexOf(q) !== -1;
+      });
+      if (!S.data.swimmers.length) {
+        $('list').innerHTML = '<div class="empty">لم يتم تسجيل أي سباح بعد.<br>ابدأ بإضافة أول سباح من النموذج.</div>';
+        return;
+      }
+      if (!items.length) { $('list').innerHTML = '<div class="empty">لا توجد نتائج للبحث.</div>'; return; }
+      var isLocked = locked();
+      $('list').innerHTML = items.map(function (s) {
+        return '<div class="swimmer' + (s.swimmer_id === S.editingId ? ' editing' : '') + '">' +
+          '<div class="num">' + s.serial + '</div>' +
+          '<div class="body"><div class="nm">' + STAR.esc(s.full_name) + '</div>' +
+          '<div class="meta"><span class="tag">مواليد <span class="ltr">' + s.birth_year + '</span></span>' +
+          '<span class="tag"><span class="ltr">' + STAR.esc(s.star_choice) + '</span></span>' +
+          '<span class="tag star">' + '★'.repeat(s.star_count) + ' ' + s.star_count + '</span></div></div>' +
+          (isLocked ? '' :
+            '<div class="acts"><button class="btn btn-sm btn-light" data-edit="' + STAR.esc(s.swimmer_id) + '">تعديل</button>' +
+            '<button class="btn btn-sm btn-danger-soft" data-del="' + STAR.esc(s.swimmer_id) + '">حذف</button></div>') +
+          '</div>';
+      }).join('');
+    }
+
+    function renderVersions() {
+      var v = S.data.pdf_versions;
+      if (!v.length) { $('versions').innerHTML = '<div class="small muted">لم يتم إصدار أي ملف بعد.</div>'; return; }
+      $('versions').innerHTML = v.map(function (p) {
+        return '<div class="v"><div><b>الإصدار رقم ' + p.version_no + '</b>' +
+          '<div class="small muted"><span class="ltr">' + STAR.esc(p.created_at) + '</span> · ' + p.swimmer_count + ' سباح</div></div>' +
+          '<button class="btn btn-sm btn-ghost" data-pdf="' + STAR.esc(p.pdf_id) + '">تنزيل</button></div>';
+      }).join('');
+    }
+
+    $('searchIn').addEventListener('input', function () { if (S.data) renderList(); });
+
+    /* ---------------- النموذج والمسودة ---------------- */
+    function readForm() {
+      return {
+        full_name: $('inName').value.replace(/\s+/g, ' ').trim(),
+        birth_year: STAR.toLatinDigits($('inYear').value).trim(),
+        star_choice: S.choice
+      };
+    }
+
+    function saveDraft() {
+      if (!S.draftKey) return;
+      var f = readForm();
+      if (!f.full_name && !f.birth_year && !f.star_choice && !S.editingId) { STAR.store(S.draftKey, null); $('draftNote').textContent = ''; return; }
+      STAR.store(S.draftKey, { f: f, editingId: S.editingId, requestId: S.requestId });
+      $('draftNote').textContent = 'تم حفظ ما كتبته مؤقتًا على هذا الجهاز حتى تضغط "حفظ".';
+    }
+
+    function restoreDraft() {
+      var d = STAR.load(S.draftKey);
+      if (!d || !d.f) return;
+      if (d.editingId && !S.data.swimmers.some(function (s) { return s.swimmer_id === d.editingId; })) { STAR.store(S.draftKey, null); return; }
+      $('inName').value = d.f.full_name || '';
+      $('inYear').value = d.f.birth_year || '';
+      selectChoice(d.f.star_choice || '');
+      S.requestId = d.requestId || null;
+      if (d.editingId) setEditing(d.editingId, true);
+      $('draftNote').textContent = 'تمت استعادة بيانات لم تُحفظ بعد. راجعها ثم اضغط "حفظ".';
+    }
+
+    ['inName', 'inYear'].forEach(function (id) {
+      $(id).addEventListener('input', function () {
+        clearFieldErr(id === 'inName' ? 'full_name' : 'birth_year');
+        if (id === 'inName') updateNameHint();
+        saveDraft();
+      });
+    });
+
+    function updateNameHint() {
+      var v = $('inName').value.replace(/\s+/g, ' ').trim();
+      var n = v ? v.split(' ').length : 0;
+      $('nameHint').textContent = n ? ('عدد أجزاء الاسم: ' + n + (n < 4 ? ' – المطلوب أربعة على الأقل' : ' ✓')) : 'اكتب أربعة أسماء على الأقل.';
+    }
+
+    function setFieldErr(field, msg) { var f = $('f_' + field); if (!f) return; f.classList.add('invalid'); f.querySelector('.err').textContent = msg; }
+    function clearFieldErr(field) { var f = $('f_' + field); if (f) f.classList.remove('invalid'); }
+    function clearAllErr() { ['full_name', 'birth_year', 'star_choice'].forEach(clearFieldErr); }
+
+    /** تحقق مبدئي في المتصفح لتسريع التنبيه فقط. التحقق الحقيقي يتم في الخادم. */
+    function clientValidate(f) {
+      clearAllErr();
+      var ok = true;
+      var parts = f.full_name ? f.full_name.split(' ') : [];
+      if (!f.full_name) { setFieldErr('full_name', 'الاسم مطلوب.'); ok = false; }
+      else if (parts.length < 4) { setFieldErr('full_name', 'يجب كتابة الاسم رباعيًا (أربعة أجزاء على الأقل).'); ok = false; }
+      else if (parts.some(function (p) { return !NAME_PART_RE.test(p); })) { setFieldErr('full_name', 'الاسم يجب أن يحتوي على حروف فقط.'); ok = false; }
+      var yr = S.data.year_range;
+      if (!/^\d{4}$/.test(f.birth_year)) { setFieldErr('birth_year', 'اكتب سنة الميلاد 4 أرقام، مثل 2015.'); ok = false; }
+      else if (+f.birth_year < yr.min || +f.birth_year > yr.max) { setFieldErr('birth_year', 'سنة الميلاد يجب أن تكون بين ' + yr.min + ' و ' + yr.max + '.'); ok = false; }
+      if (S.data.choices.indexOf(f.star_choice) === -1) { setFieldErr('star_choice', 'اختر مجموعة النجوم.'); ok = false; }
+      return ok;
+    }
+
+    function resetForm() {
+      S.editingId = null;
+      S.requestId = null;
+      $('inName').value = '';
+      $('inYear').value = '';
+      selectChoice('');
+      clearAllErr();
+      updateNameHint();
+      $('formTitle').textContent = 'تسجيل سباح جديد';
+      $('saveBtn').textContent = 'حفظ السباح';
+      $('cancelEditBtn').classList.add('hidden');
+      $('draftNote').textContent = '';
+      if (S.draftKey) STAR.store(S.draftKey, null);
+      if (S.data) renderList();
+    }
+
+    function setEditing(id, fromDraft) {
+      var s = S.data.swimmers.filter(function (x) { return x.swimmer_id === id; })[0];
+      if (!s) return;
+      S.editingId = id;
+      S.requestId = null;
+      if (!fromDraft) {
+        $('inName').value = s.full_name;
+        $('inYear').value = s.birth_year;
+        selectChoice(s.star_choice);
+      }
+      clearAllErr();
+      updateNameHint();
+      $('formTitle').textContent = 'تعديل بيانات السباح رقم ' + s.serial;
+      $('saveBtn').textContent = 'حفظ التعديل';
+      $('cancelEditBtn').classList.remove('hidden');
+      renderList();
+      if (!fromDraft) { saveDraft(); $('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('inName').focus(); }
+    }
+
+    $('cancelEditBtn').addEventListener('click', resetForm);
+
+    $('swimmerForm').addEventListener('submit', function (e) { e.preventDefault(); submitForm(false); });
+
+    function submitForm(confirmDup) {
+      if (locked()) { STAR.toast('التعديلات موقوفة من الإدارة.', 'err'); return; }
+      var f = readForm();
+      if (!clientValidate(f)) { STAR.toast('يرجى تصحيح البيانات المظللة.', 'warn'); return; }
+      var editing = !!S.editingId;
+      if (!editing && !S.requestId) S.requestId = STAR.newRequestId();
+      saveDraft();
+      var payload = { full_name: f.full_name, birth_year: f.birth_year, star_choice: f.star_choice, confirm_duplicate: !!confirmDup };
+      if (editing) payload.swimmer_id = S.editingId; else payload.client_request_id = S.requestId;
+
+      var btn = $('saveBtn');
+      STAR.busy(btn, true, 'جارٍ الحفظ...');
+      STAR.call(editing ? 'reg.updateSwimmer' : 'reg.addSwimmer', payload).then(function (res) {
+        STAR.busy(btn, false);
+        if (res.needs_confirm) {
+          var list = res.duplicates.map(function (d) {
+            return '<li>' + STAR.esc(d.full_name) + ' – <span class="ltr">' + d.birth_year + '</span> – <span class="ltr">' + STAR.esc(d.star_choice) + '</span></li>';
+          }).join('');
+          return STAR.confirmBox({
+            title: 'تنبيه: يوجد سباح بنفس الاسم وسنة الميلاد',
+            html: '<p>يوجد في مجموعتك سباح مسجل بنفس الاسم وسنة الميلاد:</p><ul>' + list + '</ul><p>هل تريد الحفظ على أي حال؟ (لن يتم حذف أي سجل تلقائيًا)</p>',
+            ok: 'نعم، احفظ', cancel: 'مراجعة البيانات'
+          }).then(function (yes) { if (yes) submitForm(true); });
+        }
+        applyState(res.state);
+        STAR.toast(editing ? (res.unchanged ? 'لا توجد تغييرات للحفظ' : 'تم حفظ التعديل') : 'تم تسجيل السباح وحفظه بنجاح', 'ok');
+        resetForm();
+        if (!editing) $('inName').focus();
+      }).catch(function (err) { STAR.busy(btn, false); handleErr(err); });
+    }
+
+    function handleErr(err) {
+      if (err.code === 'SESSION_EXPIRED') return;
+      if (err.code === 'VALIDATION' && err.extra && err.extra.fields) {
+        Object.keys(err.extra.fields).forEach(function (k) { setFieldErr(k, err.extra.fields[k]); });
+      }
+      STAR.toast(err.message, 'err', 5000);
+      if (err.code === 'EDIT_LOCKED' || err.code === 'NOT_FOUND' || err.code === 'NO_OPEN_TEST') refresh(false);
+    }
+
+    /* ---------------- تعديل / حذف ---------------- */
+    $('list').addEventListener('click', function (e) {
+      var ed = e.target.closest('[data-edit]');
+      var del = e.target.closest('[data-del]');
+      if (ed) setEditing(ed.getAttribute('data-edit'), false);
+      if (del) deleteSwimmer(del.getAttribute('data-del'), del);
+    });
+
+    function deleteSwimmer(id, btn) {
+      var s = S.data.swimmers.filter(function (x) { return x.swimmer_id === id; })[0];
+      if (!s) return;
+      STAR.confirmBox({
+        title: 'تأكيد حذف سباح',
+        html: '<p>هل تريد حذف السباح رقم ' + s.serial + '؟</p><p><b>' + STAR.esc(s.full_name) + '</b> – <span class="ltr">' + s.birth_year + '</span></p>',
+        ok: 'نعم، احذف', danger: true
+      }).then(function (yes) {
+        if (!yes) return;
+        STAR.busy(btn, true, '...');
+        STAR.call('reg.deleteSwimmer', { swimmer_id: id }).then(function (res) {
+          if (S.editingId === id) resetForm();
+          applyState(res.state);
+          STAR.toast('تم حذف السباح', 'ok');
+        }).catch(function (err) { STAR.busy(btn, false); handleErr(err); });
+      });
+    }
+
+    /* ---------------- PDF ---------------- */
+    $('pdfBtn').addEventListener('click', function () {
+      var next = (S.data.pdf_versions.length ? S.data.pdf_versions[0].version_no : 0) + 1;
+      STAR.confirmBox({
+        title: 'إصدار ملف PDF',
+        html: '<p>سيتم إصدار <b>النسخة رقم ' + next + '</b> وتحتوي على <b>' + S.data.stats.total + '</b> سباح.</p>' +
+              '<p class="small muted">النسخ السابقة لن تُحذف. ولن يتم قفل التعديلات بعد الإصدار.</p>',
+        ok: 'إصدار الملف'
+      }).then(function (yes) {
+        if (!yes) return;
+        if (!S.pdfRequestId) S.pdfRequestId = STAR.newRequestId();
+        var btn = $('pdfBtn');
+        STAR.busy(btn, true, 'جارٍ إنشاء الملف...');
+        STAR.call('reg.generatePdf', { client_request_id: S.pdfRequestId }).then(function (res) {
+          S.pdfRequestId = null;
+          STAR.busy(btn, false);
+          applyState(res.state);
+          STAR.toast('تم إصدار النسخة رقم ' + res.version_no, 'ok');
+          STAR.downloadPdf(res, 'تم إصدار النسخة رقم ' + res.version_no);
+        }).catch(function (err) {
+          STAR.busy(btn, false);
+          if (err.code !== 'NETWORK' && err.code !== 'OFFLINE') S.pdfRequestId = null;
+          handleErr(err);
+          if (S.data) $('pdfBtn').disabled = locked() || S.data.stats.total === 0;
+        });
+      });
+    });
+
+    $('versions').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pdf]');
+      if (!b) return;
+      STAR.busy(b, true, '...');
+      STAR.call('reg.downloadPdf', { pdf_id: b.getAttribute('data-pdf') }).then(function (res) {
+        STAR.busy(b, false);
+        STAR.downloadPdf(res);
+      }).catch(function (err) { STAR.busy(b, false); handleErr(err); });
+    });
+
+    STAR.watchConnection('offlineBanner');
+    boot();
+  })();
+  </script>
+</body>
+</html>
