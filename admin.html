@@ -406,6 +406,15 @@
       </div>
       <div id="tab-links" class="hidden">
         <div class="card">
+          <h2>النسخ الاحتياطي</h2>
+          <p class="small muted" style="margin:0 0 10px">كل يوم بليل بتتعمل نسخة كاملة من شيت البيانات لوحدها، وبيتحفظ آخر 30 نسخة. لو حصلت مشكلة، افتح فولدر النسخ واختار نسخة اليوم اللي قبلها.</p>
+          <div id="bkInfo" class="small" style="margin-bottom:10px">…</div>
+          <div class="links">
+            <a class="lnk" id="bkFolder" href="#" target="_blank" rel="noopener"><b>فولدر النسخ الاحتياطية</b><span class="small muted">كل نسخة شيت كامل باسم تاريخها</span></a>
+            <button class="btn btn-block" id="bkNow" type="button">اعمل نسخة احتياطية دلوقتي</button>
+          </div>
+        </div>
+        <div class="card">
           <h2>روابط النظام</h2>
           <div class="links">
             <a class="lnk" id="lnkReg" href="#" target="_blank" rel="noopener"><b>لينك التسجيل</b><span class="small muted">اللي بتبعته للمسجلين</span></a>
@@ -618,6 +627,7 @@ var STAR = (function () {
     var $ = function (id) { return document.getElementById(id); };
     var esc = STAR.esc;
     var ACTIONS = {
+      BACKUP_NOW: 'نسخة احتياطية يدوية',
       LOGIN: 'دخول مُسجِّل', ADMIN_LOGIN: 'دخول مدير', SWIMMER_ADD: 'إضافة سباح', SWIMMER_UPDATE: 'تعديل سباح',
       SWIMMER_DELETE: 'حذف سباح', PDF_GENERATE: 'إصدار PDF', GROUP_LOCK: 'إيقاف التعديلات', GROUP_UNLOCK: 'فتح التعديلات',
       REGISTRAR_CREATE: 'إنشاء مُسجِّل', REGISTRAR_CODE_RESET: 'تغيير كود مُسجِّل', REGISTRAR_ACTIVATE: 'تفعيل مُسجِّل',
@@ -685,8 +695,21 @@ var STAR = (function () {
       });
     })();
 
+    function showBackup(d) {
+      $('bkInfo').innerHTML = (d.daily_on ? '✅ النسخ اليومي شغال' : '⚠️ النسخ اليومي مش متفعّل') +
+        ' · آخر نسخة: <span class="ltr">' + STAR.esc(d.last_at || '—') + '</span> · عدد النسخ: ' + d.count + ' من ' + d.keep;
+      $('bkFolder').href = d.folder_url;
+    }
+    function loadBackup() { return STAR.call('adm.backupStatus', {}).then(showBackup); }
+    $('bkNow').addEventListener('click', function () {
+      var btn = $('bkNow');
+      STAR.busy(btn, true, 'جارٍ عمل النسخة...');
+      STAR.call('adm.backupNow', {}).then(function (d) { STAR.busy(btn, false); showBackup(d); STAR.toast('تم عمل نسخة احتياطية', 'ok'); })
+        .catch(function (err) { STAR.busy(btn, false); STAR.toast(err.message, 'err'); });
+    });
+
     function reloadTab(toast) {
-      if (A.tab === 'links') return Promise.resolve();
+      if (A.tab === 'links') return loadBackup();
       var p = A.tab === 'groups' ? loadOverview() : (A.tab === 'registrars' ? loadRegistrars() : (A.tab === 'federation' ? loadFederation() : (A.tab === 'assess' ? loadAssess() : loadAudit())));
       return p.then(function () { if (toast) STAR.toast('تم التحديث', 'info', 1200); })
               .catch(function (err) { if (err.code !== 'SESSION_EXPIRED') STAR.toast(err.message, 'err'); });
