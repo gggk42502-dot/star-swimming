@@ -263,11 +263,11 @@
           <span id="testBadge" class="badge dot open"></span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-          <button class="btn btn-sm btn-primary" id="newTestBtn" type="button">➕ اختبار جديد</button>
+          <button class="btn btn-sm btn-primary hidden" id="newTestBtn" type="button">➕ اختبار جديد</button>
           <button class="btn btn-sm btn-light" id="testToggleBtn" type="button"></button>
           <button class="btn btn-sm btn-ghost" id="testEditBtn" type="button">تعديل الاسم والتاريخ</button>
         </div>
-        <div class="small muted" style="margin-top:6px">كل اختبار له سباحوه وكشوفه. المُسجِّلون يسجّلون دائمًا في الاختبار المفتوح للتسجيل فقط، وبنفس أكوادهم.</div>
+        <div class="small muted" style="margin-top:6px">كل اختبار له سباحوه وكشوفه. كل كود مُسجِّل بيفتح اختبار لوحده (من تبويب المُسجِّلين). اختار الاختبار من القائمة عشان تشوف سباحيه وكشوفه، وتقدر تقفل أو تفتح التسجيل فيه.</div>
       </div>
 
       <div class="tabs" role="tablist">
@@ -377,6 +377,17 @@
               <input id="newRegName" type="text" maxlength="80" placeholder="مثال: كابتن أحمد محمود">
               <div class="err"></div>
             </div>
+            <div class="field" id="f_tname">
+              <label for="newRegTestName">اسم الاختبار (اختياري، والمُسجِّل يقدر يكتبه)</label>
+              <input id="newRegTestName" type="text" maxlength="80" placeholder="مثال: أكاديمية النور">
+              <div class="err"></div>
+            </div>
+            <div class="field" id="f_tdate">
+              <label for="newRegTestDate">تاريخ الاختبار (اختياري، اختار من التقويم)</label>
+              <input id="newRegTestDate" type="date" class="ltr" style="width:100%;min-height:46px;font-size:16px">
+              <div class="err"></div>
+            </div>
+            <div class="small muted" style="margin:-4px 0 10px">كل كود جديد = اختبار جديد لوحده ومفتوح للتسجيل على طول. الكود ممكن يدخل بيه أكتر من شخص ويشتغلوا على نفس البيانات.</div>
             <div class="field">
               <label for="newRegNotes">ملاحظات (اختياري)</label>
               <input id="newRegNotes" type="text" maxlength="200" placeholder="مثال: نادي ... / فرع ...">
@@ -861,6 +872,7 @@ var STAR = (function () {
       var m = STAR.modal(
         '<h3>' + esc(title) + '</h3>' +
         '<p>المُسجِّل: <b>' + esc(r.name) + '</b>' + (r.group_no ? ' · المجموعة <b class="ltr">' + esc(r.group_no) + '</b>' : '') + '</p>' +
+        (r.test ? '<p>📅 الاختبار: <b>' + esc(r.test.name) + '</b>' + (r.test.test_date ? ' – <span class="ltr">' + esc(r.test.test_date) + '</span>' : '') + ' (مفتوح للتسجيل)</p>' : '') +
         '<div class="secret">' + esc(r.code) + '</div>' +
         '<div class="banner locked">⚠️ هذا الكود يظهر مرة واحدة فقط ولا يمكن استرجاعه لاحقًا (محفوظ مشفّرًا). انسخه وأرسله للمُسجِّل الآن.</div>' +
         '<div class="actions" style="flex-direction:column">' +
@@ -880,9 +892,9 @@ var STAR = (function () {
       if (name.length < 2) { $('f_name').classList.add('invalid'); $('f_name').querySelector('.err').textContent = 'اكتب اسم المُسجِّل.'; return; }
       var btn = $('newRegBtn');
       STAR.busy(btn, true, 'جارٍ الإنشاء...');
-      STAR.call('adm.createRegistrar', { name: name, notes: $('newRegNotes').value.trim() }).then(function (r) {
+      STAR.call('adm.createRegistrar', { name: name, notes: $('newRegNotes').value.trim(), test_name: $('newRegTestName').value.trim(), test_date: $('newRegTestDate').value }).then(function (r) {
         STAR.busy(btn, false);
-        $('newRegName').value = ''; $('newRegNotes').value = '';
+        $('newRegName').value = ''; $('newRegNotes').value = ''; $('newRegTestName').value = ''; $('newRegTestDate').value = '';
         showCode(r, 'تم إنشاء المُسجِّل ومجموعته');
         loadRegistrars();
       }).catch(function (err) { STAR.busy(btn, false); STAR.toast(err.message, 'err'); });
@@ -922,6 +934,10 @@ var STAR = (function () {
     });
 
     /* ---------------- الاختبارات ---------------- */
+    function isoDate(d) {
+      var m = String(d || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
+    }
     function testLabel(t) { return t.test_no + ' · ' + t.name + (t.test_date ? ' (' + t.test_date + ')' : '') + (t.status === 'OPEN' ? ' ✅' : ''); }
     function renderTestBar(d) {
       if (d.test) A.testId = d.test.test_id;
@@ -946,9 +962,9 @@ var STAR = (function () {
       return STAR.modal(
         '<h3>' + esc(title) + '</h3>' +
         '<div class="field" id="tf_name"><label>اسم الاختبار</label><input id="tName" type="text" maxlength="80" placeholder="مثال: اختبار ستار يناير" value="' + esc(t ? t.name : '') + '"><div class="err"></div></div>' +
-        '<div class="field" id="tf_date"><label>تاريخ الاختبار</label><input id="tDate" type="text" class="ltr" inputmode="numeric" maxlength="12" placeholder="مثال: 3/12/2026" value="' + esc(t ? t.test_date : '') + '"><div class="err"></div></div>' +
+        '<div class="field" id="tf_date"><label>تاريخ الاختبار</label><input id="tDate" type="date" class="ltr" style="width:100%;min-height:46px;font-size:16px" value="' + esc(isoDate(t ? t.test_date : '')) + '"><div class="err"></div></div>' +
         (isNew ? '<label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="tUnlock" checked style="width:20px;height:20px"> فتح التعديلات لكل المجموعات الموقوفة</label>' +
-          '<div class="small muted" style="margin-bottom:10px">التسجيل في الاختبار المفتوح الحالي هيتقفل، وبياناته هتفضل محفوظة. المُسجِّلون هيسجّلوا في الاختبار الجديد بنفس أكوادهم.</div>' : '') +
+          '<div class="small muted" style="margin-bottom:10px">الاختبار الجديد هيتفتح للتسجيل، وأي اختبار مفتوح حاليًا هيفضل مفتوح (تقدر تقفله من الزرار). المُسجِّلون بيختاروا الاختبار بنفس أكوادهم.</div>' : '') +
         '<div class="actions"><button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button></div>');
     }
     function submitTest(m, action, extra, okMsg) {
@@ -956,9 +972,9 @@ var STAR = (function () {
       var date = STAR.toLatinDigits(m.el.querySelector('#tDate').value.trim());
       m.el.querySelector('#tf_name').classList.toggle('invalid', name.length < 2);
       m.el.querySelector('#tf_name .err').textContent = 'اكتب اسم الاختبار.';
-      var badDate = date && !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date);
+      var badDate = date && !/^\d{4}-\d{2}-\d{2}$/.test(date);
       m.el.querySelector('#tf_date').classList.toggle('invalid', !!badDate);
-      m.el.querySelector('#tf_date .err').textContent = 'اكتب التاريخ بالشكل 3/12/2026.';
+      m.el.querySelector('#tf_date .err').textContent = 'اختار التاريخ من التقويم.';
       if (name.length < 2 || badDate) return;
       var btn = m.el.querySelector('[data-save]');
       STAR.busy(btn, true, '...');
@@ -988,7 +1004,7 @@ var STAR = (function () {
       STAR.confirmBox({
         title: open ? 'إغلاق التسجيل' : 'فتح التسجيل',
         html: '<p><b>' + esc(t.name) + '</b></p>' + (open ? '<p>المُسجِّلون مش هيقدروا يضيفوا أو يعدلوا لحد ما تفتح اختبار.</p>'
-          : '<p>المُسجِّلون هيسجّلوا في الاختبار ده. لو فيه اختبار تاني مفتوح هيتقفل تسجيله.</p>'),
+          : '<p>المُسجِّلون هيقدروا يسجّلوا في الاختبار ده. لو فيه اختبار تاني مفتوح هيفضل مفتوح، والمُسجِّل يختار بينهم.</p>'),
         ok: open ? 'إغلاق التسجيل' : 'فتح التسجيل', danger: open
       }).then(function (yes) {
         if (!yes) return;

@@ -614,13 +614,46 @@ var STAR = (function () {
 
     /* ---------------- عرض الحالة ---------------- */
     function noTest() { return S.data && !S.data.test; }
-    function locked() { return S.data && (S.data.group.edit_status === 'LOCKED' || !S.data.test); }
+    function testClosed() { return S.data && S.data.test && S.data.test.status === 'CLOSED'; }
+    function locked() { return S.data && (S.data.group.edit_status === 'LOCKED' || !S.data.test || testClosed()); }
+
+    /* اسم الاختبار وتاريخه: التاريخ بيتختار من النتيجة (تقويم) */
+    function toIsoDate(d) {
+      var m = String(d || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
+    }
+    function editTest() {
+      var t = S.data && S.data.test; if (!t) return;
+      var m = STAR.modal('<h3>اسم الاختبار وتاريخه</h3>' +
+        '<div class="field" id="et_name"><label>اسم الاختبار</label><input id="etName" type="text" maxlength="80" placeholder="مثال: أكاديمية كذا" value="' + STAR.esc(t.name) + '"><div class="err"></div></div>' +
+        '<div class="field" id="et_date"><label>تاريخ الاختبار</label><input id="etDate" type="date" class="ltr" style="width:100%;min-height:46px;font-size:16px" value="' + toIsoDate(t.test_date) + '"><div class="err"></div></div>' +
+        '<div class="actions"><button class="btn btn-primary" data-save>حفظ</button><button class="btn btn-ghost" data-close>إلغاء</button></div>');
+      m.el.querySelector('[data-save]').addEventListener('click', function () {
+        var name = m.el.querySelector('#etName').value.trim(), date = m.el.querySelector('#etDate').value;
+        m.el.querySelector('#et_name').classList.toggle('invalid', name.length < 2);
+        m.el.querySelector('#et_name .err').textContent = 'اكتب اسم الاختبار.';
+        m.el.querySelector('#et_date').classList.toggle('invalid', !date);
+        m.el.querySelector('#et_date .err').textContent = 'اختار التاريخ.';
+        if (name.length < 2 || !date) return;
+        var btn = this; STAR.busy(btn, true, '...');
+        STAR.call('reg.updateTest', { name: name, test_date: date }).then(function (r) {
+          m.close(); applyState(r.state); STAR.toast('تم حفظ اسم وتاريخ الاختبار', 'ok');
+        }).catch(function (err) { STAR.busy(btn, false); STAR.toast(err.message, 'err'); });
+      });
+    }
 
     function applyState(state) {
       S.data = state;
       S.draftKey = 'star_draft_' + state.group.group_no + '_' + (state.test ? state.test.test_id : 'none');
       $('testBanner').classList.toggle('hidden', !state.test);
-      if (state.test) $('testBanner').innerHTML = '📅 التسجيل الآن في: <b>' + STAR.esc(state.test.name) + '</b>' + (state.test.test_date ? ' – <span class="ltr">' + STAR.esc(state.test.test_date) + '</span>' : '');
+      if (state.test) {
+        var tt = state.test, own = !!tt.group_id, canEdit = own && !locked();
+        $('testBanner').innerHTML = '<div style="width:100%"><div class="row-between" style="gap:8px;flex-wrap:wrap"><div>📅 الاختبار: <b>' + STAR.esc(tt.name) + '</b>' +
+          (tt.test_date ? ' – <span class="ltr">' + STAR.esc(tt.test_date) + '</span>' : (own ? ' – <span style="color:#b42318">التاريخ لسه ما اتكتبش</span>' : '')) + '</div>' +
+          (canEdit ? '<button type="button" class="btn btn-ghost" id="testEditBtn" style="padding:6px 12px;min-height:0">✏️ ' + (tt.test_date ? 'تعديل' : 'اكتب الاسم والتاريخ') + '</button>' : '') + '</div></div>';
+        if (canEdit) $('testEditBtn').addEventListener('click', editTest);
+        if (canEdit && !tt.test_date && !S.askedTest) { S.askedTest = true; setTimeout(editTest, 300); }
+      }
       $('hdrGroup').textContent = state.group.group_no;
       $('hdrName').textContent = 'المُسجِّل: ' + state.registrar.name;
       $('statTotal').textContent = state.stats.total;
@@ -633,10 +666,11 @@ var STAR = (function () {
       var isLocked = locked();
       $('lockedBanner').classList.toggle('hidden', !isLocked);
       $('lockedBanner').textContent = noTest() ? '⏸️ لا يوجد اختبار مفتوح للتسجيل حاليًا. انتظر حتى تفتح الإدارة اختبارًا جديدًا.'
+        : testClosed() ? '⏸️ التسجيل في الاختبار ده اتقفل من الإدارة. يمكنك عرض البيانات وتنزيل الإصدارات فقط.'
         : '🔒 التعديلات موقوفة على هذه المجموعة من الإدارة. يمكنك عرض البيانات وتنزيل الإصدارات السابقة فقط.';
-      $('formLockedMsg').textContent = noTest() ? '⏸️ التسجيل مغلق حتى يُفتح اختبار جديد.' : '🔒 لا يمكن الإضافة أو التعديل أثناء إيقاف التعديلات.';
+      $('formLockedMsg').textContent = noTest() ? '⏸️ التسجيل مغلق حتى يُفتح اختبار جديد.' : testClosed() ? '⏸️ التسجيل في الاختبار ده مقفول.' : '🔒 لا يمكن الإضافة أو التعديل أثناء إيقاف التعديلات.';
       $('statusBadge').className = 'badge dot ' + (isLocked ? 'locked' : 'open');
-      $('statusBadge').textContent = noTest() ? 'التسجيل مغلق' : (isLocked ? 'التعديلات موقوفة' : 'التعديلات مفتوحة');
+      $('statusBadge').textContent = (noTest() || testClosed()) ? 'التسجيل مغلق' : (isLocked ? 'التعديلات موقوفة' : 'التعديلات مفتوحة');
       $('swimmerForm').classList.toggle('hidden', isLocked);
       $('formLockedMsg').classList.toggle('hidden', !isLocked);
       $('pdfBtn').disabled = isLocked || state.stats.total === 0;
