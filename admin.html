@@ -303,7 +303,7 @@
           <div class="small muted" style="margin-bottom:10px">كشف واحد مجمَّع لكل المجموعات، 20 سباحًا في الصفحة، مرتب حسب الاختيار: 1 ثم 2 ثم 1+2 ثم 3+4 ثم 2+3+4 ثم 1+2+3+4، وداخل كل اختيار حسب سنة الميلاد.</div>
           <div class="field" id="f_test_date">
             <label for="fedDate">تاريخ الاختبار</label>
-            <input id="fedDate" type="text" inputmode="numeric" placeholder="مثال: 3/12/2026" maxlength="12" class="ltr">
+            <select id="fedDate" class="ltr" style="width:100%;min-height:46px;font-size:16px"></select>
             <div class="err"></div>
           </div>
           <div class="field">
@@ -339,7 +339,7 @@
           <div class="small muted" style="margin-bottom:10px">تُبنى من كشف الاتحاد لنفس الاختبار وبنفس ترتيبه. STAR1 = اختيار 1 (صفحة حرة + صفحة ظهر)، STAR2 = 2 ثم 1+2 (حرة + ظهر)، STAR4 = 3+4 ثم 2+3+4 ثم 1+2+3+4 (متنوع). 15 سباحًا في كل تاب، ورقم المجموعة متصل.</div>
           <div class="field" id="f_as_date">
             <label for="asDate">تاريخ الاختبار</label>
-            <input id="asDate" type="text" inputmode="numeric" placeholder="مثال: 3/12/2026" maxlength="12" class="ltr">
+            <select id="asDate" class="ltr" style="width:100%;min-height:46px;font-size:16px"></select>
             <div class="err"></div>
           </div>
           <div class="field" id="f_as_club">
@@ -1014,13 +1014,23 @@ var STAR = (function () {
       });
     });
 
+    /* تواريخ الاختبارات اللي اتعملت مع الأكواد (الأحدث أولًا) – اختيار من قائمة بدل الكتابة */
+    function fillDateSel(id, test) {
+      var seen = {}, dates = [];
+      ((A.overview && A.overview.tests) || []).forEach(function (t) { if (t.test_date && !seen[t.test_date]) { seen[t.test_date] = 1; dates.push(t.test_date); } });
+      var cur = $(id).value, pick = (test && test.test_date) || cur || dates[0] || '';
+      if (pick && !seen[pick]) dates.unshift(pick);
+      $(id).innerHTML = dates.length ? dates.map(function (d) { return '<option value="' + esc(d) + '"' + (d === pick ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('')
+        : '<option value="">لا يوجد تاريخ – اكتبه في الاختبار أو الكود</option>';
+    }
+
     /* ---------------- كشف الاتحاد ---------------- */
     var FED_PENDING_KEY = 'star_fed_req';
     function loadFederation() {
       var ensure = A.overview ? Promise.resolve() : loadOverview();
       return ensure.then(function () { return STAR.call('adm.fedPreview', { scope: $('fedScope').value, test_id: A.testId }); }).then(function (d) {
         A.fed = d;
-        if (d.test && d.test.test_date && A.fedDateFor !== d.test.test_id) { $('fedDate').value = d.test.test_date; A.fedDateFor = d.test.test_id; }
+        if (A.fedDateFor !== (d.test && d.test.test_id) || !$('fedDate').options.length) { fillDateSel('fedDate', d.test); A.fedDateFor = d.test && d.test.test_id; }
         var ok = d.match;
         $('fedCheck').innerHTML =
           '<div class="d"><div class="small muted">السباحون (المجموعات / الكشف)</div><div class="c">' + d.before.total + ' / ' + d.after.total + '</div></div>' +
@@ -1071,7 +1081,7 @@ var STAR = (function () {
       var date = STAR.toLatinDigits($('fedDate').value.trim());
       $('f_test_date').classList.remove('invalid');
       if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date)) {
-        $('f_test_date').classList.add('invalid'); $('f_test_date').querySelector('.err').textContent = 'اكتب التاريخ بالشكل 3/12/2026.'; return;
+        $('f_test_date').classList.add('invalid'); $('f_test_date').querySelector('.err').textContent = 'اختار تاريخ الاختبار من القائمة.'; return;
       }
       var d = A.fed;
       STAR.confirmBox({
@@ -1112,9 +1122,9 @@ var STAR = (function () {
       var ensure = A.overview ? Promise.resolve() : loadOverview();
       return ensure.then(function () { return STAR.call('adm.assessPreview', { test_id: A.testId }); }).then(function (d) {
         A.assess = d;
-        if (A.asFor !== (d.test && d.test.test_id)) {
+        if (A.asFor !== (d.test && d.test.test_id) || !$('asDate').options.length) {
           A.asFor = d.test && d.test.test_id;
-          if (d.test && d.test.test_date) $('asDate').value = d.test.test_date;
+          fillDateSel('asDate', d.test);
         }
         if (!$('asClub').value && d.club_name) $('asClub').value = d.club_name;
         $('asCheck').innerHTML =
@@ -1153,7 +1163,7 @@ var STAR = (function () {
       var date = STAR.toLatinDigits($('asDate').value.trim());
       var club = $('asClub').value.trim();
       $('f_as_date').classList.remove('invalid'); $('f_as_club').classList.remove('invalid');
-      if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date)) { $('f_as_date').classList.add('invalid'); $('f_as_date').querySelector('.err').textContent = 'اكتب التاريخ بالشكل 3/12/2026.'; return; }
+      if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date)) { $('f_as_date').classList.add('invalid'); $('f_as_date').querySelector('.err').textContent = 'اختار تاريخ الاختبار من القائمة.'; return; }
       if (club.length < 2) { $('f_as_club').classList.add('invalid'); $('f_as_club').querySelector('.err').textContent = 'اكتب اسم النادي.'; return; }
       var d = A.assess;
       STAR.confirmBox({
