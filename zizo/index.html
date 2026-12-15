@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>تقييم اليوم | SPIRIT</title>
+  <script>
+    // يفتح تطبيق تقييم اليوم زي ما هو، ويحافظ على ?page=parent لو موجود
+    var APP = 'https://script.google.com/macros/s/AKfycbw2g_0W-aS3sYcJ7FBNmi5sx99xjwsvAHn9PUcpCZnH6ZqfTPe6EP_hkStCMjyHK9EA/exec';
+    location.replace(APP + location.search + location.hash);
+  </script>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+         background:#0b1f3a;color:#fff;font-family:Tahoma,Arial,sans-serif;text-align:center}
+    a{color:#7cc4ff}
+  </style>
+</head>
+<body>
+  <p>جاري فتح تقييم اليوم...<br><br>
+  لو ما فتحش لوحده <a id="go" href="https://script.google.com/macros/s/AKfycbw2g_0W-aS3sYcJ7FBNmi5sx99xjwsvAHn9PUcpCZnH6ZqfTPe6EP_hkStCMjyHK9EA/exec">اضغط هنا</a></p>
+  <script>document.getElementById('go').href = APP + location.search;</script>
+</body>
+</html>
