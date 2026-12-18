@@ -52,7 +52,9 @@ main{position:relative;max-width:560px;margin:-34px auto 0;padding:0 16px 40px}
 .lbl + .inp{margin-bottom:14px}
 .inp{width:100%;font-size:22px;font-weight:700;text-align:center;direction:ltr;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:#FFFDF7}
 .inp:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.22)}
-.hint{color:var(--muted);font-size:13.5px;margin:-8px 0 14px}
+.brs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.brs button{min-height:48px;border:2px solid var(--line);border-radius:12px;background:#FFFDF7;font-weight:700;font-size:15px}
+.brs button[aria-pressed="true"]{background:#000;border-color:#000;color:var(--gold)}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:#000;color:var(--gold);font-weight:700;font-size:18px}
 .btn[disabled]{opacity:.6}
 .err{margin-top:12px;background:#FBE6E6;color:#8E2222;border-radius:12px;padding:10px 12px;font-size:14.5px}
@@ -93,7 +95,8 @@ main{position:relative;max-width:560px;margin:-34px auto 0;padding:0 16px 40px}
 var API = 'https://script.google.com/macros/s/AKfycbxWhi2tUXWe6ljhFZGozF88zwr-QgA3sgD2IFyfndP_EhuSQ4gyy5BocV5xwnWmxDmb/exec';
 var AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-var S = { code: '', key: '', back: false, rep: null, busy: false, err: '' };
+var BRANCHES = [{ key: '02', name: 'المقطم' }, { key: '03', name: 'مدينة نصر' }, { key: '05', name: 'الدقي' }];
+var S = { code: '', br: '', back: false, rep: null, busy: false, err: '' };
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -161,18 +164,23 @@ function renderLogin() {
     '<form class="card" id="f" novalidate>' +
     '<label class="lbl" for="code">كود السباح</label>' +
     '<input class="inp" id="code" inputmode="numeric" autocomplete="off" maxlength="8" value="' + esc(S.code) + '">' +
-    '<label class="lbl" for="key">آخر ٤ أرقام من رقم التليفون</label>' +
-    '<input class="inp" id="key" type="password" inputmode="numeric" autocomplete="off" maxlength="4" value="' + esc(S.key) + '">' +
-    '<p class="hint">رقم التليفون اللي اتسجل بيه السباح.</p>' +
+    '<span class="lbl">الفرع</span><div class="brs" role="group" aria-label="الفرع">' +
+    BRANCHES.map(function (b) { return '<button type="button" data-b="' + b.key + '" aria-pressed="' + (S.br === b.key) + '">' + esc(b.name) + '</button>'; }).join('') + '</div>' +
     '<button class="btn" id="go" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'بيفتح…' : 'افتح التقرير') + '</button>' +
     (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + '</form>';
   $('f').onsubmit = function (ev) {
     ev.preventDefault();
-    S.code = en($('code').value); S.key = en($('key').value);
+    S.code = en($('code').value);
     if (!S.code) { S.err = 'اكتب كود السباح.'; return renderLogin(); }
-    if (S.key.length !== 4) { S.err = 'اكتب آخر ٤ أرقام من رقم التليفون.'; return renderLogin(); }
+    if (!S.br) { S.err = 'اختار الفرع.'; return renderLogin(); }
     fetchReport(false);
   };
+  [].forEach.call(document.querySelectorAll('[data-b]'), function (b) {
+    b.onclick = function () {
+      S.br = b.getAttribute('data-b'); S.code = en($('code').value);
+      [].forEach.call(document.querySelectorAll('[data-b]'), function (x) { x.setAttribute('aria-pressed', x === b); });
+    };
+  });
   if (!S.code) setTimeout(function () { var el = $('code'); if (el) el.focus(); }, 50);
 }
 function renderReport() {
@@ -194,7 +202,7 @@ function renderReport() {
     }).join('');
   }
   $('app').innerHTML = h + '</div><p class="foot">' + esc(rep.coach || 'كابتن عبد الله جابر') + '</p>';
-  $('out').onclick = function () { save('code'); save('key'); S = { code: '', key: '', back: false, rep: null, busy: false, err: '' }; renderLogin(); };
+  $('out').onclick = function () { save('code'); save('br'); S = { code: '', br: '', back: false, rep: null, busy: false, err: '' }; renderLogin(); };
   [].forEach.call(document.querySelectorAll('[data-m]'), function (b) {
     b.onclick = function () { var back = b.getAttribute('data-m') === '1'; if (!S.busy && back !== S.back) fetchReport(back); };
   });
@@ -202,17 +210,17 @@ function renderReport() {
 function fetchReport(back) {
   S.busy = true; S.err = '';
   if (S.rep) { S.back = back; renderReport(); } else renderLogin();
-  var url = API + '?api=parent&code=' + encodeURIComponent(S.code) + '&key=' + encodeURIComponent(S.key) + (back ? '&back=1' : '');
+  var url = API + '?api=parent&code=' + encodeURIComponent(S.code) + '&br=' + encodeURIComponent(S.br) + (back ? '&back=1' : '');
   fetch(url, { method: 'GET', redirect: 'follow' }).then(function (res) { return res.json(); }).then(function (res) {
     S.busy = false;
     if (res && res.ok) {
       S.rep = res; S.back = !!res.back;
-      save('code', S.code); save('key', S.key);
+      save('code', S.code); save('br', S.br);
       return renderReport();
     }
     S.err = (res && res.msg) || 'حصلت مشكلة. جرّب تاني.';
     if (S.rep) { S.back = back; return renderReport(); }
-    save('code'); save('key');
+    save('code'); save('br');
     renderLogin();
   }).catch(function () {
     S.busy = false; S.err = 'النت فاصل أو فيه مشكلة. جرّب تاني بعد شوية.';
@@ -220,8 +228,8 @@ function fetchReport(back) {
   });
 }
 
-S.code = load('code'); S.key = load('key');
-if (S.code && S.key) fetchReport(false); else renderLogin();
+S.code = load('code'); S.br = load('br'); try { localStorage.removeItem('ps_key'); } catch (e) {}
+if (S.code && S.br) fetchReport(false); else renderLogin();
 </script>
 </body>
 </html>
