@@ -1,12 +1,14 @@
 {
-  "name": "صفحات احضر يا سباح",
+  "id": "./",
+  "name": "احضر يا سباح",
   "short_name": "احضر يا سباح",
-  "description": "كل صفحات احضر يا سباح في مكان واحد",
+  "description": "كل صفحات احضر يا سباح في مكان واحد - كابتن عبد الله جابر",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#000000",
   "theme_color": "#000000",
   "icons": [
