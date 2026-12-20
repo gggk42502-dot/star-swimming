@@ -226,7 +226,9 @@ function pointsHtml(p, branch) {
     return '<li><span class="d">' + esc(pDay(s.date)) + '</span><span class="cum"><bdi dir="ltr">' + (s.cum < 0 ? '−' : '') + num(s.cum) + '</bdi><small>المجموع</small></span>' +
       '<span class="info"><bdi dir="ltr" class="dp' + (s.pts < 0 ? ' neg' : '') + '">' + signed(s.pts) + '</bdi>' + info + '</span></li>';
   }).join('') + '</ul></div>' +
-  '<p class="howto">كل بند في الحصة بـ' + num(p.value) + ' نقطة (١٠٠ ÷ ' + ar(p.sessions.length) + ' حصص لحد دلوقتي)، ونجم اليوم +٥٠، والمكافأة +١٠، والغياب −٥٠. النقط بتتحسب من جديد بعد كل حصة.' + daysNote(p) + '</p>';
+  '<p class="howto">' + (Math.abs(p.value * 6 - 50) < 1
+      ? 'كل حصة بـ٥٠ نقطة، وكل بند من الـ٦ بـ' + num(p.value) + ' نقطة في الحصة، ونجم اليوم +٥٠، والمكافأة +١٠، والغياب −٥٠. المجموع بيزيد مع كل حصة.'
+      : 'كل بند في الحصة بـ' + num(p.value) + ' نقطة (١٠٠ ÷ ' + ar(p.sessions.length) + ' حصص لحد دلوقتي)، ونجم اليوم +٥٠، والمكافأة +١٠، والغياب −٥٠. النقط بتتحسب من جديد بعد كل حصة.') + daysNote(p) + '</p>';
   return h;
 }
 // أيام السباح الأساسية (من حضوره)، والغياب بيتحسب فيها بس
