@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>المهام</title>
+<style>
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#EEF6F7;color:#0E2A33;display:grid;place-items:center;min-height:100vh}
+  @media (prefers-color-scheme: dark){body{background:#0F1719;color:#E4EEF0}}
+  .box{text-align:center;padding:24px}
+  button{margin-top:12px;border:0;border-radius:12px;padding:10px 18px;background:#1690A8;color:#fff;font:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<div class="box" id="box">بيحمّل المهام…</div>
+<script>
+// الصفحة نفسها جاية من مشروع «المهام» على Apps Script، والبيانات بتتجاب وتتكتب من غير ما المتصفح يروح على جوجل
+var API = 'https://script.google.com/macros/s/AKfycbw3_66NUdHBOgO16ij-UOZo_LA9_YSkKhipXoaaK27wGCCyze52bFUjVYZe9dkIMiVDsA/exec';
+var SHIM = "<script>(function(){var API=" + JSON.stringify(API) + ";" +
+  "function mk(ok,bad){return new Proxy({},{get:function(_,k){" +
+  "if(k==='withSuccessHandler')return function(f){return mk(f,bad)};" +
+  "if(k==='withFailureHandler')return function(f){return mk(ok,f)};" +
+  "return function(){var a=[].slice.call(arguments);" +
+  "fetch(API+'?fn='+encodeURIComponent(k)+'&args='+encodeURIComponent(JSON.stringify(a)),{redirect:'follow'})" +
+  ".then(function(r){return r.json()})" +
+  ".then(function(j){if(j.ok){ok&&ok(j.data)}else{bad&&bad(new Error(j.error))}})" +
+  ".catch(function(){bad&&bad(new Error('النت فاصل أو السيستم مش بيرد، جرب تاني.'))});};}});}" +
+  "window.google={script:{run:mk(null,null)}};})();<\/script>";
+function fail() {
+  document.getElementById('box').innerHTML = 'مش قادر أفتح المهام دلوقتي.<br><button onclick="location.reload()">جرب تاني</button>';
+}
+fetch(API + '?fn=page', { redirect: 'follow' })
+  .then(function (r) { return r.json(); })
+  .then(function (j) {
+    if (!j.ok || !j.html) return fail();
+    var head = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>المهام</title>' + SHIM;
+    var html = j.html.replace(/<head>/i, '<head>' + head);
+    document.open(); document.write(html); document.close();
+  })
+  .catch(fail);
+</script>
+</body>
+</html>
