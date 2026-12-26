@@ -148,3 +148,5 @@ svg{width:22px;height:22px}
 .card.flash{box-shadow:0 0 0 3px var(--aqua)}
 :focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.scan{margin:10px 0 6px}.scan .btn{width:100%;display:flex;gap:8px;justify-content:center;align-items:center}.scan .btn svg{width:20px;height:20px}.scan .small{margin:6px 2px 0;color:var(--mut);font-size:12.5px}.scannote{margin:8px 2px;color:var(--navy);font-weight:700;font-size:14px}
