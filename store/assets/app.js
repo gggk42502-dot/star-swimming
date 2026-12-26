@@ -15,6 +15,8 @@ function avail(h,opt){var p=P[h];if(!p)return false;
   if(isSet(h)){if(!opt)return p.st>0;var m=/R:(.*)\|L:(.*)/.exec(opt);return !!m&&m[1].split(" ")[0]===M.held&&m[2].split(" ")[0]===M.held&&p.st>0}
   if(isLens(h)&&opt)return opt.split(" ")[0]===M.held&&p.st>0;
   return p.st>0}
+function optHtml(h,opt){if(!opt)return "";var b=function(v){return '<bdi dir="ltr">'+esc(v)+'</bdi>'};if(isSet(h)){var m=/R:(.*)\|L:(.*)/.exec(opt);return m?"عين يمين "+b(m[1])+" · عين شمال "+b(m[2]):esc(opt)}
+  if(isLens(h))return "كود العدسة "+b(opt);return "المقاس "+b(opt)}
 function optLabel(h,opt){if(!opt)return "";if(isSet(h)){var m=/R:(.*)\|L:(.*)/.exec(opt);return m?"عين يمين "+m[1]+" · عين شمال "+m[2]:opt}
   if(isLens(h))return "كود العدسة "+opt;return "المقاس "+opt}
 
@@ -80,7 +82,7 @@ function getInfo(){try{return JSON.parse(localStorage.getItem(INFO))||{}}catch(e
 function cart(){var body=$("#cart .cartbody");var c=getCart().filter(function(it){return P[it.h]});
   if(!c.length){body.innerHTML='<h2>السلة</h2><p class="cartempty">السلة فاضية. اختار منتج ودوس "أضف للسلة".</p>';openSheet("cart");return}
   var tot=c.reduce(function(s,it){return s+P[it.h].d*it.q},0);var info=getInfo();
-  body.innerHTML='<h2>السلة ('+c.reduce(function(s,x){return s+x.q},0)+')</h2>'+c.map(function(it,i){var p=P[it.h];return '<div class="citem"><img src="'+esc(img(p.img[0],160))+'" alt="" width="64" height="64"><div><b>'+esc(p.t)+'</b><small>'+esc(optLabel(it.h,it.o))+(it.o?' · ':'')+money(p.d)+'</small><br><button type="button" class="rm" data-rm="'+i+'">شيل من السلة</button></div><div class="qty"><button type="button" data-cq="'+i+'" data-d="-1" aria-label="أقل">−</button><span>'+it.q+'</span><button type="button" data-cq="'+i+'" data-d="1" aria-label="أكتر">+</button></div></div>'}).join("")+
+  body.innerHTML='<h2>السلة ('+c.reduce(function(s,x){return s+x.q},0)+')</h2>'+c.map(function(it,i){var p=P[it.h];return '<div class="citem"><img src="'+esc(img(p.img[0],160))+'" alt="" width="64" height="64"><div><b>'+esc(p.t)+'</b><small>'+optHtml(it.h,it.o)+(it.o?'<br>':'')+money(p.d)+'</small><br><button type="button" class="rm" data-rm="'+i+'">شيل من السلة</button></div><div class="qty"><button type="button" data-cq="'+i+'" data-d="-1" aria-label="أقل">−</button><span>'+it.q+'</span><button type="button" data-cq="'+i+'" data-d="1" aria-label="أكتر">+</button></div></div>'}).join("")+
    '<div class="total"><span>الإجمالي</span><span>'+money(tot)+'</span></div>'+
    '<label class="fld"><span>الاسم</span><input name="n" autocomplete="name" value="'+esc(info.n||"")+'"></label>'+
    '<label class="fld"><span>رقم الموبايل</span><input name="ph" type="tel" inputmode="tel" autocomplete="tel" value="'+esc(info.ph||"")+'"></label>'+
