@@ -11,7 +11,8 @@ function pct(n){return n>=2?Math.min(n+1,14):0}
 function ours(r){r=Math.floor(r*0.95+0.5);var u=r%10;return r-u+(u<=3?0:u<=7?5:10)}
 function priceOf(h,s){var p=P[h];if(s&&p.sz){for(var i=0;i<p.sz.length;i++)if(p.sz[i][0]===s)return p.sz[i][1]}
   if(p.sz){var m=null;p.sz.forEach(function(z){if(!z[3]&&(m===null||z[1]<m))m=z[1]});if(m!==null)return m}return p.o}
-function calc(st){var sum=0,n=0;st.forEach(function(x){if(!x.off){sum+=priceOf(x.h,x.s);n++}});
+function cheapest(k){var m=null;B.slots[k].o.forEach(function(h){if(P[h]){var v=priceOf(h,"");if(m===null||v<m)m=v}});return m||0}
+function calc(st){var sum=0,n=0;st.forEach(function(x){if(!x.off){sum+=x.h?priceOf(x.h,x.s):cheapest(x.k);n++}});
   var aq=Math.floor(sum*(100-pct(n))/100/5)*5;var our=n?ours(aq):0;return {sum:sum,n:n,our:our,off:sum?Math.round((sum-our)*100/sum):0}}
 function colorsFor(h,s){var p=P[h];if(p.ca){return s?(p.ca[s]||[]).map(function(c){return [c[0],0]}):null}return p.col||[]}
 function hasCol(h){var p=P[h];return !!(p.ca||(p.col&&p.col.length))}
