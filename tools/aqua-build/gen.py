@@ -38,10 +38,11 @@ def cat_of(raw, h):
     return RAW2SLUG[raw]
 
 def price(p):
-    # 5% off, rounded to the pound, then to a round 5: last digit 0-3 -> 0, 4-8 -> 5, 9 -> next 10
-    # (owner's rule, 28 December: 113 -> 110, 114 -> 115)
+    # 5% off, rounded to the pound, then to a round 0 or 5 (owner's rule, 28 December):
+    # last digit 0-3 -> down to 0, 4-7 -> 5, 8-9 -> up to the next 10  (113->110, 114->115, 117->115, 118->120)
     r = int(math.floor(p * 0.95 + 0.5))
-    return (r + 1) // 5 * 5
+    u = r % 10
+    return r - u + (0 if u <= 3 else 5 if u <= 7 else 10)
 
 def slugify(url):
     return url.rstrip("/").split("/")[-1]

@@ -9,12 +9,11 @@ This folder is **generated**. Don't edit the HTML by hand. Edit the data in
 
 - Brand on the store is **By Shawky**. The products are AQUA Store products sold with Aqua's agreement.
   Don't use Aqua's logo or site design as the store's own, and nothing should say it is aqua-swimming.com.
-- Every price = Aqua's price minus 5%, then made a round number ending in 0 or 5 (owner's rule,
-  28 December: "113 يبقى 110، 114 يبقى 115"):
-  `r = floor(price * 0.95 + 0.5)` then `(r + 1) // 5 * 5`.
-  So the last digit 0–3 goes down to 0, 4–8 goes to 5, 9 goes up to the next 0
-  (113→110, 114→115, 118→115, 119→120). Note this is not plain "nearest 5", which would turn
-  113 into 115. It applies to each size's own price too.
+- Every price = Aqua's price minus 5%, rounded to the pound (`r = floor(price * 0.95 + 0.5)`),
+  then made a round number by its last digit (owner's rule, 28 December):
+  0–3 goes down to 0, 4–7 goes to 5, 8–9 goes up to the next 0.
+  Examples: 113→110, 114→115, 117→115, 118→120, 119→120. This is not plain "nearest 5"
+  (that would make 113 into 115). It applies to each size's own price too.
 - Orders go by WhatsApp to `201090768199`. Payment on delivery.
 - Categories are Aqua's own 13 categories, with Aqua's names (see `CATS` in `gen.py`).
 - Images are linked from Aqua's own image hosts (`aquaswimmingprice.com/uploads/products/…` and
