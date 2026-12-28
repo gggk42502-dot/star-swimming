@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-/* Packages (باكدجات): same pieces and rules as Aqua's bundles page.
+/* Packages (باكيجات): same pieces and rules as Aqua's bundles page.
    Aqua: discount % = pieces + 1 (2 pieces = 3%), price rounded down to 5.
    By Shawky: then 5% off and the owner's rounding (last digit 0-3 down, 4-7 to 5, 8-9 up). */
 var AQ=window.AQ||{p:{},m:{}},P=AQ.p,M=AQ.m,B=M.bundles||{list:[],slots:{}};
@@ -40,10 +40,10 @@ function open(id){var b=null;B.list.forEach(function(x){if(x.id===id)b=x});if(!b
       '<h2 id="sheet-title">'+esc(b.t)+'</h2><p class="sz">'+r.n+' قطعة · لو شلت قطعة الخصم بيقل</p>'+
       st.map(slotHtml).join("")+
       '<div class="total"><span>قبل الخصم</span><span><s>'+money(r.sum)+'</s></span></div>'+
-      '<div class="total"><span>سعر الباكدج'+(r.off>0?' (خصم '+r.off+'%)':'')+'</span><span>'+money(r.our)+'</span></div>'+
-      '<div class="row"><button type="button" class="btn add big" data-badd>أضف الباكدج للسلة</button><a class="btn wa big" data-bnow target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg> اطلب دلوقتي</a></div>';
+      '<div class="total"><span>سعر الباكيج'+(r.off>0?' (خصم '+r.off+'%)':'')+'</span><span>'+money(r.our)+'</span></div>'+
+      '<div class="row"><button type="button" class="btn add big" data-badd>أضف الباكيج للسلة</button><a class="btn wa big" data-bnow target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg> اطلب دلوقتي</a></div>';
     link()}
-  function missing(){for(var i=0;i<st.length;i++)if(!isOk(st[i]))return "كمّل اختيار "+B.slots[st[i].k].t;if(!calc(st).n)return "الباكدج فاضي";return ""}
+  function missing(){for(var i=0;i<st.length;i++)if(!isOk(st[i]))return "كمّل اختيار "+B.slots[st[i].k].t;if(!calc(st).n)return "الباكيج فاضي";return ""}
   function item(){var r=calc(st);return {b:b.id,t:b.t,p:r.our,o:r.sum,q:1,items:st.filter(function(x){return !x.off}).map(function(x){return {h:x.h,s:x.s,c:x.c}})}}
   function link(){var a=$("[data-bnow]",body);if(missing()){a.removeAttribute("href")}else{a.href=window.AQcart.waOne(item())}}
   body.onchange=function(e){var s=e.target.closest("[data-bh]");if(s){var x=st[+s.getAttribute("data-bh")];x.h=s.value;x.s="";x.c="";var p=P[x.h];if(p&&p.sz&&p.sz.length===1)x.s=p.sz[0][0];render()}};
@@ -52,7 +52,7 @@ function open(id){var b=null;B.list.forEach(function(x){if(x.id===id)b=x});if(!b
     if((t=e.target.closest("[data-bs]"))&&!t.disabled){var y=st[+t.getAttribute("data-bs")];y.s=t.getAttribute("data-v");if(P[y.h].ca)y.c="";render();return}
     if((t=e.target.closest("[data-bc]"))&&!t.disabled){st[+t.getAttribute("data-bc")].c=t.getAttribute("data-v");render();return}
     var m=missing();
-    if(e.target.closest("[data-badd]")){if(m){window.AQcart.toast(m);return}window.AQcart.add(item());window.AQcart.toast("الباكدج اتضاف للسلة ✓");return}
+    if(e.target.closest("[data-badd]")){if(m){window.AQcart.toast(m);return}window.AQcart.add(item());window.AQcart.toast("الباكيج اتضاف للسلة ✓");return}
     if(e.target.closest("[data-bnow]")&&m){e.preventDefault();window.AQcart.toast(m)}};
   render();window.AQcart.openSheet("sheet");$("#sheet .panel").scrollTop=0}
 document.addEventListener("click",function(e){var c=e.target.closest("[data-bundle]");if(c){e.preventDefault();open(c.getAttribute("data-bundle"))}});

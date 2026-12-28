@@ -68,7 +68,10 @@ and prints the count per category. Then commit and push `main`.
 3. Re-check the robe colors per size in the browser and update `robecolors.txt`.
 4. Rebuild, commit, push, and tell the owner in Egyptian Arabic what changed.
 
-## Packages (باكدجات) — `aqua/packages/`
+## Packages (باكيجات) — `aqua/packages/`
+
+The owner asked (28 December) for packages to live **only** in their own tab "باكيجات" (`aqua/packages/`).
+Don't put packages on the home page or at the top of any other page.
 
 Copied from Aqua's bundles page `https://aqua-swimming.com/bundles` (the builder at `?level=N`).
 Data is in `tools/aqua-build/bundles.json`: the 8 packages (أكوا ديو، فلو، سبرينت، بلس، فيت، برو، لوكس، إيليت),

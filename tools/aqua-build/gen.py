@@ -186,7 +186,7 @@ SVG = re.search(r'<svg width="0" height="0".*?</svg>', SVG, re.S).group(0)
 
 def tabs(active, root):
     out = [f'<a href="{root}" class="{"on" if active == "" else ""}">الرئيسية</a>',
-           f'<a href="{root}packages/" class="{"on" if active == "packages" else ""}">باكدجات</a>']
+           f'<a href="{root}packages/" class="{"on" if active == "packages" else ""}">باكيجات</a>']
     for c in CATS:
         out.append(f'<a href="{root}{c[0]}/" class="{"on" if active == c[0] else ""}">{c[1]}</a>')
     return "".join(out)
@@ -320,11 +320,11 @@ def bcard(b):
             f'<div class="pinfo"><h3>{E(b["t"])}</h3><p class="code">{len(b["s"])} قطعة: {E(names)}</p>'
             f'<div class="price"><small class="from">يبدأ من</small><b>EGP {b["our"]}</b><s>EGP {b["sum"]}</s></div>'
             f'<div class="acts"><button class="btn add" type="button" data-bundle="{b["id"]}">اختار قطع الباكدج</button></div></div></article>')
-pmain = ('<section class="cathead wrap"><h1>باكدجات</h1><p>اختار الباكدج وحدد المقاس واللون لكل قطعة. كل ما القطع تزيد الخصم بيزيد، ولو شلت قطعة الخصم بيقل.</p></section>\n'
+pmain = ('<section class="cathead wrap"><h1>باكيجات</h1><p>اختار الباكدج وحدد المقاس واللون لكل قطعة. كل ما القطع تزيد الخصم بيزيد، ولو شلت قطعة الخصم بيقل.</p></section>\n'
          f'<section class="wrap"><div class="grid">{"".join(bcard(b) for b in BLIST)}</div></section>')
 os.makedirs(os.path.join(OUT, "packages"))
 open(os.path.join(OUT, "packages", "index.html"), "w", encoding="utf-8").write(
-    page(f"باكدجات | {STORE}", "باكدجات أدوات سباحة بخصم أكبر، والطلب على واتساب.", "../", "packages", pmain))
+    page(f"باكيجات | {STORE}", "باكيجات أدوات سباحة بخصم أكبر، والطلب على واتساب.", "../", "packages", pmain))
 
 # home
 tiles = []
@@ -337,7 +337,6 @@ main = (f'<section class="hero"><div class="heroin">\n<p class="kicker">خصم �
         '<h1>كل أدوات السباحة<br>بسعر أقل والطلب على واتساب</h1>\n'
         f'<p>{len(items)} منتج في {len(CATS)} قسم، بكل المقاسات والألوان والصور. الدفع عند الاستلام.</p>\n'
         '<button class="hsearch" type="button" data-search-open><svg viewBox="0 0 24 24"><use href="#i-search"/></svg> دوّر على منتج</button>\n</div></section>\n'
-        f'<section class="wrap"><h2 class="h2"><a href="packages/">باكدجات</a></h2><div class="grid">{"".join(bcard(b) for b in BLIST[:4])}</div></section>\n'
         f'<section class="wrap"><h2 class="h2">الأقسام</h2><div class="tiles">{"".join(tiles)}</div></section>\n'
         f'<section class="wrap"><h2 class="h2">منتجات مختارة</h2><div class="grid">{"".join(card(i) for i in featured)}</div></section>')
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
