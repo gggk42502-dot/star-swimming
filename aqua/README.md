@@ -14,6 +14,9 @@ This folder is **generated**. Don't edit the HTML by hand. Edit the data in
   0–3 goes down to 0, 4–7 goes to 5, 8–9 goes up to the next 0.
   Examples: 113→110, 114→115, 117→115, 118→120, 119→120. This is not plain "nearest 5"
   (that would make 113 into 115). It applies to each size's own price too.
+- Each product shows its **real** discount after rounding, as a whole percent:
+  `round((aqua_price - our_price) * 100 / aqua_price)`. Don't write a flat "5%" anywhere.
+  If rounding leaves no discount (e.g. 40 → 38 → 40), show the price with no badge and no struck price.
 - Orders go by WhatsApp to `201090768199`. Payment on delivery.
 - Categories are Aqua's own 13 categories, with Aqua's names (see `CATS` in `gen.py`).
 - Images are linked from Aqua's own image hosts (`aquaswimmingprice.com/uploads/products/…` and

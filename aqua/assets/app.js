@@ -27,7 +27,7 @@ function waUrl(msg){return "https://wa.me/"+M.phone+"?text="+encodeURIComponent(
 function itemMsg(it,i){var p=P[it.h];var L=[(i+1)+") "+p.t+" (كود "+p.k+") × "+it.q+" = "+money(unit(it)*it.q)];if(it.s)L.push("   المقاس: "+it.s);if(it.c)L.push("   اللون: "+it.c);if(it.o)L.push("   ملاحظة: "+it.o);return L.join("\n")}
 function orderMsg(items,info){info=info||{};var tot=items.reduce(function(s,it){return s+unit(it)*it.q},0);
   var L=["طلب جديد من متجر "+M.store,""];items.forEach(function(it,i){L.push(itemMsg(it,i))});
-  L.push("","الإجمالي: "+money(tot)+" (بعد خصم 5%)","","الاسم: "+(info.n||""),"الموبايل: "+(info.ph||""),"العنوان: "+(info.a||""));
+  L.push("","الإجمالي: "+money(tot)+" (بعد الخصم)","","الاسم: "+(info.n||""),"الموبايل: "+(info.ph||""),"العنوان: "+(info.a||""));
   if(info.x)L.push("ملاحظات: "+info.x);L.push("الدفع عند الاستلام");return L.join("\n")}
 function getInfo(){try{return JSON.parse(localStorage.getItem(INFO))||{}}catch(e){return {}}}
 
@@ -51,7 +51,7 @@ function product(h){var p=P[h];if(!p)return;var body=$("#sheet .sheetbody");var 
     H.push('<div class="gal">'+g.map(function(u,i){return gimg(u,p.t+(i?" "+(i+1):""),420)}).join("")+'</div>');
     if(g.length>1)H.push('<p class="gcount">'+g.length+' صور، اسحب علشان تشوفهم</p>');
     H.push('<h2 id="sheet-title">'+esc(p.t)+'</h2><p class="sz">كود المنتج: <bdi dir="ltr">'+esc(p.k)+'</bdi></p>');
-    H.push('<div class="price">'+(p.from&&!sel.s?'<small class="from">يبدأ من</small>':'')+'<b>'+money(pr[0])+'</b>'+(pr[1]?'<s>'+money(pr[1])+'</s>':'')+'<span class="off" style="position:static">-5%</span></div>');
+    H.push('<div class="price">'+(p.from&&!sel.s?'<small class="from">يبدأ من</small>':'')+'<b>'+money(pr[0])+'</b>'+(pr[1]&&pr[1]>pr[0]?'<s>'+money(pr[1])+'</s><span class="off" style="position:static">-'+Math.round((pr[1]-pr[0])*100/pr[1])+'%</span>':'')+'</div>');
     H.push('<p class="avl">'+stockText(p)+'</p>');
     if(on){
       if(p.sz){H.push('<p class="lbl">اختار المقاس<span class="req">مطلوب</span></p>'+(p.sz.some(function(z){return z[3]})?'<p class="ohint">المقاسات المشطوبة خلصانة دلوقتي</p>':'')+'<div class="opts">'+p.sz.map(function(z){return '<button type="button" data-sz="'+esc(z[0])+'"'+(z[3]?' disabled':'')+(sel.s===z[0]?' class="on"':'')+'><b>'+esc(z[0])+'</b><small>'+(z[3]?'نفد':money(z[2]))+'</small></button>'}).join("")+'</div>')}

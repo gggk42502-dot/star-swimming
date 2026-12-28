@@ -44,6 +44,10 @@ def price(p):
     u = r % 10
     return r - u + (0 if u <= 3 else 5 if u <= 7 else 10)
 
+def off(o, d):
+    """real discount % after rounding, whole number"""
+    return int(math.floor((o - d) * 100 / o + 0.5)) if d < o else 0
+
 def slugify(url):
     return url.rstrip("/").split("/")[-1]
 
@@ -160,7 +164,9 @@ def card(it):
     if it["from"] is not None:
         pr = f'<div class="price"><small class="from">يبدأ من</small><b>EGP {it["from"]}</b></div>'
     else:
-        pr = f'<div class="price"><b>EGP {it["d"]}</b><s>EGP {it["o"]}</s></div>'
+        pr = f'<div class="price"><b>EGP {it["d"]}</b>' + (f'<s>EGP {it["o"]}</s>' if it["d"] < it["o"] else "") + '</div>'
+    pc = off(it["o"], it["d"]) if it["from"] is None else max(off(z[1], z[2]) for z in it["sz"])
+    badge = f'<span class="off">-{pc}%</span>' if pc > 0 else ""
     more = f'<span class="nimg">{len(it["g"])} صور</span>' if len(it["g"]) > 1 else ""
     sub = []
     if it["sz"]:
@@ -170,7 +176,7 @@ def card(it):
         sub.append(f'{nc} لون')
     subl = f'<p class="code">{" · ".join(sub)}</p>' if sub else ""
     return (f'<article class="card" id="p-{E(it["h"])}" data-h="{E(it["h"])}" data-p="{it["from"] or it["d"]}" data-s="{it["st"]}">'
-            f'<button class="pimg" type="button" data-open aria-label="تفاصيل {t}"><img src="{E(it["img"])}" alt="{t}" width="400" height="400" loading="lazy" referrerpolicy="no-referrer" decoding="async"><span class="off">-5%</span>{more}</button>'
+            f'<button class="pimg" type="button" data-open aria-label="تفاصيل {t}"><img src="{E(it["img"])}" alt="{t}" width="400" height="400" loading="lazy" referrerpolicy="no-referrer" decoding="async">{badge}{more}</button>'
             f'<div class="pinfo"><h3>{t}</h3><p class="code">كود {E(it["k"])}</p>{subl}{pr}{stock_badge(it)}'
             f'<div class="acts">{acts}</div></div></article>')
 
@@ -192,7 +198,7 @@ FOOT = (f'<footer class="foot">\n<div class="how"><h2>إزاي تطلب؟</h2>\n
         '<ol><li>افتح المنتج واختار المقاس واللون، وضيفه للسلة.</li><li>افتح السلة واكتب اسمك وعنوانك.</li><li>دوس "ابعت الطلب على واتساب" والرسالة هتتبعت جاهزة.</li></ol>\n'
         '<p>الدفع عند الاستلام، وبنأكد معاك التوفر والميعاد على واتساب.</p>\n'
         f'<a class="btn wa big" href="https://wa.me/{PHONE}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg> كلمنا على واتساب <bdi dir="ltr">{PHONE_LOCAL}</bdi></a></div>\n'
-        f'<p class="small">{STORE} متجر مستقل بيبيع منتجات AQUA Store بالاتفاق معاهم، ومش موقع أكوا الرسمي. الصور وأسماء المنتجات من متجر AQUA، وكل الأسعار عليها خصم 5%.</p>\n'
+        f'<p class="small">{STORE} متجر مستقل بيبيع منتجات AQUA Store بالاتفاق معاهم، ومش موقع أكوا الرسمي. الصور وأسماء المنتجات من متجر AQUA، وكل منتج مكتوب عليه نسبة الخصم بتاعته.</p>\n'
         '</footer>\n'
         f'<a class="fab" href="https://wa.me/{PHONE}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg></a>\n')
 
@@ -221,7 +227,7 @@ def page(title, desc, root, active, main):
 {SVG}
 <header class="top">
 <div class="topin">
-<a class="brand" href="{root or './'}" aria-label="{STORE} الصفحة الرئيسية"><img src="{root}assets/logo-white.png" alt="" width="58" height="31"><span>{STORE}<small>أدوات سباحة بخصم 5%</small></span></a>
+<a class="brand" href="{root or './'}" aria-label="{STORE} الصفحة الرئيسية"><img src="{root}assets/logo-white.png" alt="" width="58" height="31"><span>{STORE}<small>أدوات سباحة بأسعار مخفضة</small></span></a>
 <button class="iconbtn" type="button" data-search-open aria-label="دوّر على منتج"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></button>
 <button class="iconbtn cartbtn" type="button" data-cart-open aria-label="السلة"><svg viewBox="0 0 24 24"><use href="#i-cart"/></svg><span class="count" hidden>0</span></button>
 </div>
@@ -268,7 +274,7 @@ for c in CATS:
             f'<div class="grid" data-list>{"".join(card(i) for i in lst)}</div><p class="empty" hidden>مفيش منتجات هنا دلوقتي.</p></section>')
     os.makedirs(os.path.join(OUT, c[0]))
     open(os.path.join(OUT, c[0], "index.html"), "w", encoding="utf-8").write(
-        page(f"{c[1]} | {STORE}", c[2] + " بخصم 5% والطلب على واتساب.", "../", c[0], main))
+        page(f"{c[1]} | {STORE}", c[2] + " بأسعار مخفضة والطلب على واتساب.", "../", c[0], main))
 
 # home
 tiles = []
@@ -277,14 +283,14 @@ for c in CATS:
     tiles.append(f'<a class="tile" href="{c[0]}/"><img src="{E(thumb(first["img"]))}" data-full="{E(first["img"])}" onerror="if(this.src!==this.dataset.full)this.src=this.dataset.full" alt="" width="360" height="360" referrerpolicy="no-referrer"><span><b>{c[1]}</b><small>{len(by[c[0]])} منتج</small></span></a>')
 picks = [i for i in items if i["st"]]
 featured = [picks[k] for k in range(0, len(picks), max(1, len(picks) // 8))][:8]
-main = (f'<section class="hero"><div class="heroin">\n<p class="kicker">خصم 5% على كل المنتجات</p>\n'
+main = (f'<section class="hero"><div class="heroin">\n<p class="kicker">خصم على كل المنتجات، ونسبته مكتوبة على كل منتج</p>\n'
         '<h1>كل أدوات السباحة<br>بسعر أقل والطلب على واتساب</h1>\n'
         f'<p>{len(items)} منتج في {len(CATS)} قسم، بكل المقاسات والألوان والصور. الدفع عند الاستلام.</p>\n'
         '<button class="hsearch" type="button" data-search-open><svg viewBox="0 0 24 24"><use href="#i-search"/></svg> دوّر على منتج</button>\n</div></section>\n'
         f'<section class="wrap"><h2 class="h2">الأقسام</h2><div class="tiles">{"".join(tiles)}</div></section>\n'
         f'<section class="wrap"><h2 class="h2">منتجات مختارة</h2><div class="grid">{"".join(card(i) for i in featured)}</div></section>')
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
-    page(f"{STORE} | أدوات سباحة بخصم 5%", "نظارات وبونيهات ومايوهات وأدوات سباحة بخصم 5%، والطلب على واتساب والدفع عند الاستلام.", "", "", main))
+    page(f"{STORE} | أدوات سباحة بأسعار مخفضة", "نظارات وبونيهات ومايوهات وأدوات سباحة بأسعار مخفضة، والطلب على واتساب والدفع عند الاستلام.", "", "", main))
 
 # data
 P = {}
