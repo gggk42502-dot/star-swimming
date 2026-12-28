@@ -309,7 +309,8 @@ function showHero() {
     body: JSON.stringify({ action: 'one', code: rep.code, name: rep.name }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) return;
-      if (r.d) rep.photo = r.d; else rep.canAdd = !!rep.code;
+      if (r.d) rep.photo = r.d;
+      else { save(phKey(rep)); rep.photo = ''; rep.canAdd = !!rep.code; }   // اتشالت من الدرايف: تتشال من الموبايل كمان
       if (S.rep === rep) showHero();
     }).catch(function () {});
 }
