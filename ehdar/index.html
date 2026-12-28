@@ -97,6 +97,11 @@ main{position:relative;max-width:560px;margin:-34px auto 0;padding:0 16px 40px}
 .btn.alt{background:var(--gold-bg);color:var(--ink);border:1.5px solid var(--line)}
 .btn.txt{background:transparent;color:var(--muted);font-size:16px;min-height:44px}
 .dlg .err{margin:0 0 12px}
+.stage img.photo{cursor:zoom-in}
+.zoom{flex-direction:column;gap:12px;background:rgba(0,0,0,.9);cursor:zoom-out}
+.zoom img{display:block;width:min(88vw,420px);height:auto;max-height:72vh;object-fit:contain;border-radius:18px}
+.zoom b{color:var(--gold);font-size:19px;text-align:center}
+.zoom button{border:1.5px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;min-height:44px;padding:6px 28px;font-weight:700}
 
 /* نقط الشهر */
 .pts{margin-top:12px;border-radius:18px;background:linear-gradient(160deg,#16120a 0%,#000 70%);color:#fff;padding:16px 16px 14px;position:relative;overflow:hidden}
@@ -146,6 +151,7 @@ main{position:relative;max-width:560px;margin:-34px auto 0;padding:0 16px 40px}
 </header>
 <main id="app"></main>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-label="إضافة صورة السباح" hidden></div>
+<div class="dlg zoom" id="zoom" role="dialog" aria-modal="true" aria-label="صورة السباح" hidden><img id="zimg" alt=""><b class="display" id="zname"></b><button type="button" id="zx">إغلاق</button></div>
 <input id="fcam" type="file" accept="image/*" capture="environment" hidden>
 <input id="fgal" type="file" accept="image/*" hidden>
 <noscript><p style="text-align:center">الصفحة محتاجة JavaScript.</p></noscript>
@@ -262,9 +268,26 @@ function daysNote(p) {
 function setHero(src, add) {
   var img = $('hero');
   img.hidden = !!add; $('addph').hidden = !add;
-  if (src) { img.src = src; img.className = 'photo'; img.alt = 'صورة السباح'; }
-  else { img.src = 'icon-512.png'; img.className = ''; img.alt = ''; }
+  if (src) {
+    img.src = src; img.className = 'photo'; img.alt = 'صورة السباح، دوس عشان تكبر';
+    img.setAttribute('role', 'button'); img.tabIndex = 0;
+  } else {
+    img.src = 'icon-512.png'; img.className = ''; img.alt = '';
+    img.removeAttribute('role'); img.removeAttribute('tabindex'); $('zoom').hidden = true;
+  }
 }
+// دوسة على صورة السباح بتكبرها كاملة من غير قص، ودوسة في أي مكان بتقفلها
+function openZoom() {
+  var img = $('hero');
+  if (img.className !== 'photo' || !S.rep) return;
+  $('zimg').src = img.src; $('zimg').alt = 'صورة ' + S.rep.name; $('zname').textContent = S.rep.name;
+  $('zoom').hidden = false; $('zx').focus();
+}
+function closeZoom() { $('zoom').hidden = true; if ($('hero').tabIndex === 0) $('hero').focus({ preventScroll: true }); }
+$('hero').onclick = openZoom;
+$('hero').onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openZoom(); } };
+$('zoom').onclick = closeZoom;
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('zoom').hidden) closeZoom(); });
 
 /* ---------- إضافة صورة السباح (نفس سكريبت وفولدر «صور السباحين») ---------- */
 var PHOTO_API = 'https://script.google.com/macros/s/AKfycbxcbMIgZbuaC7IyxBPN3jKMJ3HO__cfOBjIzqj6jjEVcQRDGDIVvycOl6fnGCF_B4cW/exec';
