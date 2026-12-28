@@ -11,6 +11,7 @@
     '.sph i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;overflow:hidden;background:var(--tile);color:var(--muted);font-style:normal;font-weight:700;font-size:17px}' +
     '.sph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}' +
     '.sph.has{cursor:zoom-in}.sph.has i{box-shadow:0 0 0 2px #D4AF37}' +
+    '.sph.new{cursor:pointer}.sph.new i{box-shadow:0 0 0 1.5px #D4AF37}.sph.new::after{content:"+";position:absolute;top:-5px;left:-5px;width:16px;height:16px;line-height:15px;border-radius:50%;background:#D4AF37;color:#000;font-size:14px;font-weight:700;text-align:center}' +
     '.sw .num{grid-column:1;grid-row:1/3;align-self:center;justify-self:start;z-index:1;pointer-events:none;width:auto;min-width:18px;height:18px;line-height:18px;padding:0 4px;margin:32px -4px 0;border-radius:9px;background:#000;color:#fff;font-size:11px;font-weight:700}' +
     '.sw .nm{grid-column:2/-1;grid-row:1}.sw .who>span{grid-column:2;grid-row:2}.sw .btns{grid-column:3;grid-row:2}' +
     '.sw .btns{gap:4px}.sw .mk{width:46px;padding:0;font-size:14px;border-radius:12px}' +
@@ -20,7 +21,7 @@
     '.phz button{border:1.5px solid #D4AF37;font:inherit;border-radius:999px;min-height:44px;padding:6px 28px;font-weight:700}';
   document.head.appendChild(css);
 
-  var ids = {}, pics = {}, asked = {}, queue = [], busy = 0, timer = 0;   // ids: السباح ← رقم ملف الصورة، pics: رقم الملف ← الصورة
+  var ids = {}, pics = {}, asked = {}, none = {}, queue = [], busy = 0, timer = 0;   // ids: السباح ← رقم ملف الصورة، pics: رقم الملف ← الصورة، none: السيرفر أكد إن مالوش صورة
   try { ids = JSON.parse(localStorage.getItem('at_ph') || '{}') || {}; } catch (e) {}
   function pin() { try { return (window.A && A.pin) || localStorage.getItem('at_pin') || ''; } catch (e) { return ''; } }
   function cache() { return window.caches ? caches.open(STORE) : Promise.reject(); }
@@ -32,10 +33,14 @@
   function rows(k) { return [].filter.call(document.querySelectorAll('.sw'), function (li) { return li.getAttribute('data-k') === k; }); }
   function paint(li) {
     var b = li.querySelector('.sph'), d = pics[ids[li.getAttribute('data-k')]];
-    if (!b || !d || b.classList.contains('has')) return;
+    if (!b || b.classList.contains('has')) return;
+    if (!d) {   // الحرف بيتداس عليه بس بعد ما نتأكد إن مفيش صورة، عشان مانبدلش صورة لسه بتحمّل
+      if (none[li.getAttribute('data-k')]) { b.classList.add('new'); b.disabled = false; b.setAttribute('aria-label', 'إضافة صورة ' + li.querySelector('.nm').textContent); }
+      return;
+    }
     var img = new Image(); img.alt = ''; img.src = d;
     b.firstChild.textContent = ''; b.firstChild.appendChild(img);
-    b.classList.add('has'); b.disabled = false;
+    b.classList.remove('new'); b.classList.add('has'); b.disabled = false;
     b.setAttribute('aria-label', 'تكبير صورة ' + li.querySelector('.nm').textContent);
   }
   function add(li) {
@@ -71,7 +76,7 @@
         r.list.forEach(function (p, i) {
           var k = list[i].k, old = ids[k];
           if (p && p.d) { pics[p.id] = p.d; keep(p.id, p.d); }
-          if (p && p.id) ids[k] = p.id; else delete ids[k];
+          if (p && p.id) { ids[k] = p.id; delete none[k]; } else { delete ids[k]; none[k] = 1; }
           if (old !== ids[k]) rows(k).forEach(function (li) { var b = li.querySelector('.sph'); if (b) b.remove(); add(li); });
           else rows(k).forEach(paint);
         });
@@ -84,7 +89,7 @@
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
   scan();
 
-  // دوسة على الصورة بتكبرها من غير ما تلمس الحضور
+  // دوسة على الصورة بتكبرها، وعلى الحرف بتضيف صورة، من غير ما تلمس الحضور
   var sending = false;
   function close() { if (sending) return; var z = document.querySelector('.phz'); if (z) z.remove(); }
   function btn(t, fill, fn) {
@@ -103,13 +108,13 @@
       img.src = u;
     });
   }
-  // تغيير الصورة: اختيار ← معاينة ← رفع. سكريبت الرفع بينقل القديمة لسلة المهملات
+  // إضافة أو تغيير الصورة: اختيار ← معاينة ← رفع. سكريبت الرفع بينقل القديمة لسلة المهملات
   function change(z, k, name) {
     var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
     f.onchange = function () {
       if (!f.files[0]) return;
       Promise.all([shrink(f.files[0], 1200, .85), shrink(f.files[0], 320, .8)]).then(function (x) {
-        z.querySelector('img').src = x[0]; msg(z, 'اتأكد إن دي صورة ' + name + '.');
+        z.querySelector('img').src = x[0]; z.querySelector('img').hidden = false; msg(z, 'اتأكد إن دي صورة ' + name + '.');
         var send = btn('ارفع الصورة', true, function () { upload(z, k, name, x, send); });
         tools(z, [send, btn('اختار صورة تانية', false, function () { change(z, k, name); }), btn('إلغاء', false, close)]);
       }).catch(function () { msg(z, 'الملف ده مش صورة. جرّب صورة تانية.'); });
@@ -125,7 +130,7 @@
       body: JSON.stringify({ action: 'photo', code: k.split('|')[0], name: name, image: x[0] }) })
       .then(function (r) { return r.json(); }).then(function (r) {
         if (!r || !r.ok) throw new Error();
-        sending = false; delete ids[k];
+        sending = false; delete ids[k]; delete none[k];
         try { localStorage.setItem('at_ph', JSON.stringify(ids)); } catch (e) {}   // الرقم الجديد بيتجاب في الفتحة الجاية
         ids[k] = 'new|' + k + Date.now(); pics[ids[k]] = x[1];
         rows(k).forEach(function (li) { var b = li.querySelector('.sph'); if (b) b.remove(); add(li); });
@@ -133,13 +138,15 @@
       }).catch(function () { sending = false; send.disabled = false; msg(z, 'الصورة ماترفعتش. اتأكد إن النت شغال وجرّب تاني.'); });
   }
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('.sph.has');
+    var b = ev.target.closest && ev.target.closest('.sph.has,.sph.new');
     if (!b) return;
     ev.stopPropagation();
-    var li = b.closest('.sw'), z = document.createElement('div'), img = new Image(), t = document.createElement('b'), k = li.getAttribute('data-k');
-    img.src = b.querySelector('img').src; t.textContent = img.alt = li.querySelector('.nm').textContent;
+    var li = b.closest('.sw'), z = document.createElement('div'), img = new Image(), t = document.createElement('b'), k = li.getAttribute('data-k'), has = b.classList.contains('has');
+    if (has) img.src = b.querySelector('img').src; else img.hidden = true;
+    t.textContent = img.alt = li.querySelector('.nm').textContent;
     z.className = 'phz'; z.setAttribute('role', 'dialog'); z.append(img, t, document.createElement('p'), document.createElement('div')); z.onclick = close;
-    tools(z, [btn('تغيير الصورة', true, function () { change(z, k, t.textContent); }), btn('إغلاق', false, close)]);
+    if (!has) msg(z, 'السباح ده مالوش صورة لسه.');
+    tools(z, [btn(has ? 'تغيير الصورة' : 'إضافة صورة', true, function () { change(z, k, t.textContent); }), btn('إغلاق', false, close)]);
     document.body.appendChild(z); z.querySelector('button').focus();
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
