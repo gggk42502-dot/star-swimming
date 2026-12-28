@@ -7,7 +7,7 @@ const digits=s=>String(s??'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
 
 /* ---------- the registration sheet (read only) ---------- */
 // لينك سكريبت «اختبار السباحين» على Apps Script. مفيش أي بيانات ولا أرقام سرية في الملف ده.
-const API='';
+const API='https://script.google.com/macros/s/AKfycbxx9-iz1eZxyAv3tHHeBituI6FhmTUir68ahHSRHdK3CE_7Vfv3P4QzQqPeTrXXkLOr/exec';
 // Columns are found by their title, so moving a column in the sheet does not break the app.
 const COLS={ts:/^طابع زمني/,code:/^الكود$/,name:/^اسم اللاعب/,birth:/^تاريخ الميلاد/,branch:/^الفرع المطلوب/,club:/^اسم النادي/,phone:/^رقم موبايل/,cphone:/^رقم هاتف مدرب/,coach:/^اسم مدرب/,source:/^كيف تعرفت/,since:/^منذ متى/,fit:/^هل سبق لك ممارسة/,spec:/^ما تخصصك/,goal:/^ما الهدف/,dist:/^ما المسافات/,injury:/^هل لديك أي إصابة/,injPlace:/^ما مكان الإصابة/,injDate:/^متى حدثت/,rehab:/^هل تم الانتهاء من العلاج/,pain:/^هل تشعر بألم/,painPlace:/^أين تشعر/,painDeg:/^كيف تقي/,painWhen:/^متى يظهر/,doctor:/^هل توجد أي تعليمات/,chronic:/^هل توجد أي أمراض/,meds:/^هل تتناول/};
 const phone=p=>{p=String(p??'').trim();return /^1\d{9}$/.test(p)?'0'+p:p};
