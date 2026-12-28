@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Builds the By Shawky AQUA store (static pages) from raw.txt."""
 import json, re, sys, os, html, math, shutil
+BRANDVID = ('<video src="assets/brand-anim.mp4?v=1" poster="assets/brand-anim.png?v=1" autoplay muted playsinline '
+            'preload="auto" width="150" height="40" aria-label="By Shawky" '
+            'style="display:block;width:150px;height:40px;object-fit:contain;pointer-events:none"></video>')
 from urllib.parse import quote
 
 SRC = os.path.dirname(os.path.abspath(__file__))
@@ -230,7 +233,7 @@ def page(title, desc, root, active, main):
 {SVG}
 <header class="top">
 <div class="topin">
-<a class="brand" href="{root or './'}" aria-label="{STORE} الصفحة الرئيسية"><img src="{root}assets/logo-white.png" alt="" width="58" height="31"><span>{STORE}<small>أدوات سباحة بأسعار مخفضة</small></span></a>
+<a class="brand" href="{root or './'}" aria-label="{STORE} الصفحة الرئيسية"><img src="{root}assets/logo-white.png" alt="" width="58" height="31"><span>{BRANDVID if not root else STORE}<small>أدوات سباحة بأسعار مخفضة</small></span></a>
 <button class="iconbtn" type="button" data-search-open aria-label="دوّر على منتج"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></button>
 <button class="iconbtn cartbtn" type="button" data-cart-open aria-label="السلة"><svg viewBox="0 0 24 24"><use href="#i-cart"/></svg><span class="count" hidden>0</span></button>
 </div>
@@ -365,6 +368,8 @@ for old in ("boards-fins", "more"):
         '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../">'
         f'<title>{STORE}</title></head><body><a href="../">{STORE}</a></body></html>\n')
 shutil.copy(os.path.join(SRC, "app.js"), os.path.join(OUT, "assets", "app.js"))
+for _f in ("brand-anim.mp4", "brand-anim.png"):
+    shutil.copy(os.path.join(SRC, _f), os.path.join(OUT, "assets", _f))
 shutil.copy(os.path.join(SRC, "bundles.js"), os.path.join(OUT, "assets", "bundles.js"))
 for b in BLIST:
     print("bundle", b["id"], len(b["s"]), "pieces", b["sum"], "->", b["our"], f'({b["off"]}%)')
