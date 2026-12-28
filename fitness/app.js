@@ -49,13 +49,20 @@ const P4=[
  {h:'POWER TEST',cols:['CONCENTRIC','COUNTERMOVEMENT'],serif:1,w:36,cw:[27,37],rows:[W('sj','SQUAT JAMP'),W('lj','LONG JUMP'),W('chest','SEATED MAD PALL CHEST THROW',{thin:1}),W('over','OVERHEAD MAD BALL THROW',{thin:1})]},
  {h:'MAXIMUM STRENGTH TEST',cols:['WEIGHT','REP'],serif:1,w:54,rows:[W('dead','TRAP BAR DEADLIFT'),W('bench','BENCH PREASS'),W('wpull','WEIGHTED PULL UP')]},
  {h:'ENDURANCE TEST',cols:E4,first:'EXERCISE &nbsp;Time :60 seconds',w:44,rows:[B('pull','PULL-UP EXERCISE'),B('push','PUSH-UP EXERCISE'),B('squat','SQUAT &nbsp;<i>(FAILURE)</i>'),B('burpee','Burpee Exercise'),B('plank','PLANK HOLD <i>(FAILURE)</i>',{thin:1}),B('beep','BEEP TEST',{thin:1})]}];
+// Two printed forms: "a" (advanced, متقدم) is test 3.pdf, "b" (beginner, مبتدئ) is test 2.pptx. Page 1 is shared.
+const POWER=P4.find(t=>t.h==='POWER TEST');
+const LV={
+ b:{n:'مبتدئ',pages:[[P2[0],P2[1],{...P2[2],h:'BACK &nbsp;AND ABDOMINAL',rows:P2[2].rows.filter(r=>r.k==='cobra')},P2[3]],P3,[{...POWER,h:'',serif:0,rows:POWER.rows.slice(0,2)},P4.find(t=>t.h==='ENDURANCE TEST')]]},
+ a:{n:'متقدم',pages:[P2,P3,P4]}};
+const inLevel=(lv,key)=>LV[lv].pages.flat().some(t=>t.rows.some(r=>key===r.k||key.startsWith(r.k+'_')));
+const lvOf=t=>LV[t?.lv]?t.lv:'a';
 const SPRINT='<b>تحت 12 سنه :</b>8ثواني (ممتاز)<br><b>من 12 الي 15 :</b> 7 ثواني (ممتاز)<br><b>فوق 15 سنه:</b> 6:5 (ممتاز)<br>فيه (زياده ثانيه للبنات)';
 const plain=s=>s.replace(/<[^>]*>|&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 function table(t){
   const cell=(r,c,i)=>{const v=S.t[r.k],on=v?.c===i,lab=esc(plain(r.n)+' '+plain(t.cols[i]));
     if(c==='')return `<td class="${on?'on':''}"><input id="t-${r.k}-${i}" data-r="${r.k}" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="${lab}" value="${on?esc(v.x):''}"></td>`;
     return `<td class="${on?'on':''}"><button data-a="mark" data-r="${r.k}" data-i="${i}" aria-pressed="${on}" ${c==='S'?'class="ar"':`class="${c[0]==='~'?'it':/[A-Za-z]{5}/.test(c)?'sm':''}" aria-label="${lab} ${esc(c.replace('~',''))}"`}>${c==='S'?SPRINT:esc(c.replace('~',''))}</button></td>`};
-  return `<h2 class="${t.big?'b':''}">${t.h}</h2><table class="tt"><colgroup><col style="width:${t.w}%">${t.cols.map((c,i)=>`<col ${t.cw?`style="width:${t.cw[i]}%"`:''}>`).join('')}</colgroup><thead><tr><th ${t.first?'style="font-size:max(14px,3.2cqw)"':''}>${t.first||'EXERCISE'}</th>${t.cols.map(c=>`<th class="${t.serif?'s':''}">${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr><th class="${r.thin?'n':''}">${r.n}</th>${r.w?t.cols.map((c,i)=>`<td><input id="t-${r.k}-${i}" data-w="${r.k}_${i}" autocomplete="off" inputmode="decimal" aria-label="${esc(plain(r.n)+' '+c)}" value="${esc(S.t[r.k+'_'+i])}"></td>`).join(''):r.c.map((c,i)=>cell(r,c,i)).join('')+(r.prob?`<td><textarea id="t-${r.k}-p" data-w="${r.k}_p" placeholder="WRITING THE PROBLEM" aria-label="WRITING THE PROBLEM">${esc(S.t[r.k+'_p'])}</textarea></td>`:'')}</tr>`).join('')}</tbody></table>`;
+  return `${t.h?`<h2 class="${t.big?'b':''}">${t.h}</h2>`:''}<table class="tt"><colgroup><col style="width:${t.w}%">${t.cols.map((c,i)=>`<col ${t.cw?`style="width:${t.cw[i]}%"`:''}>`).join('')}</colgroup><thead><tr><th ${t.first?'style="font-size:max(14px,3.2cqw)"':''}>${t.first||'EXERCISE'}</th>${t.cols.map(c=>`<th class="${t.serif?'s':''}">${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr><th class="${r.thin?'n':''}">${r.n}</th>${r.w?t.cols.map((c,i)=>`<td><input id="t-${r.k}-${i}" data-w="${r.k}_${i}" autocomplete="off" inputmode="decimal" aria-label="${esc(plain(r.n)+' '+c)}" value="${esc(S.t[r.k+'_'+i])}"></td>`).join(''):r.c.map((c,i)=>cell(r,c,i)).join('')+(r.prob?`<td><textarea id="t-${r.k}-p" data-w="${r.k}_p" placeholder="WRITING THE PROBLEM" aria-label="WRITING THE PROBLEM">${esc(S.t[r.k+'_p'])}</textarea></td>`:'')}</tr>`).join('')}</tbody></table>`;
 }
 const LOGO='<img class="logo" src="logo.png" alt="Abdalla Gaber Fitness Coach">';
 const page=(n,title,body,c='')=>`<section class="page ${c}" id="page-${n}"><div class="in"><h1 ${n>1?'dir="ltr"':''}>${title}</h1>${body}${LOGO}</div></section>`;
@@ -101,7 +108,7 @@ $('dyes').onclick=()=>{const r=asking;asking=null;$('dlg').close();r?.(true)};
 $('dno').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{asking?.(false);asking=null});
 const DK='swim-form-draft';
-const keep=()=>{try{localStorage.setItem(DK,JSON.stringify({id:S.id,tid:S.tid,t:S.t}))}catch{}};
+const keep=()=>{try{localStorage.setItem(DK,JSON.stringify({id:S.id,tid:S.tid,lv:S.lv,t:S.t}))}catch{}};
 const drop=()=>{try{localStorage.removeItem(DK)}catch{}};
 const go=s=>{S=s;render();scrollTo(0,0)};
 
@@ -116,15 +123,16 @@ function rows(){
   const f=digits(q).trim().toLowerCase(),A2=all();
   if(!A2.length)return `<p class="mut">${got.sheet?'مفيش سباحين.':'بيحمّل السباحين من الشيت…'}</p>`;
   const m=A2.filter(p=>(!branch||p.branch===branch)&&(!f||[nameOf(p),p.code,p.f.phone,docOf(p)?.f?.phone].some(x=>digits(x).toLowerCase().includes(f)))).sort((a,b)=>b.n-a.n);
-  return `<p class="mut">عدد السباحين: ${m.length}</p>`+m.map(p=>{const l=testsOf(p)[0];return `<button class="card" data-a="open" data-id="${esc(p.ids[0])}"><span><b>${esc(nameOf(p))}</b><span class="mut">${[p.code&&'كود '+p.code,p.branch,docOf(p)?.f?.birth||p.f.birth].filter(Boolean).map(esc).join('، ')}</span></span>${l?`<span class="ok">اختبار ${fmt(l.date)}</span>`:''}</button>`}).join('')}
+  return `<p class="mut">عدد السباحين: ${m.length}</p>`+m.map(p=>{const l=testsOf(p)[0];return `<button class="card" data-a="open" data-id="${esc(p.ids[0])}"><span><b>${esc(nameOf(p))}</b><span class="mut">${[p.code&&'كود '+p.code,p.branch,docOf(p)?.f?.birth||p.f.birth].filter(Boolean).map(esc).join('، ')}</span></span>${l?`<span class="ok">${LV[lvOf(l)].n} ${fmt(l.date)}</span>`:''}</button>`}).join('')}
+const picker=()=>`<div class="lv" role="group" aria-label="نوع الاختبار">${['b','a'].map(k=>`<button data-a="lv" data-v="${k}" class="${S.lv===k?'p':''}" aria-pressed="${S.lv===k}">${LV[k].n}</button>`).join('')}</div>`;
 function form(){
   const p=who(S.id),ts=p?testsOf(p):[];
-  return `<div class="bar" aria-label="الصفحات"><button data-a="back">السباحين</button>${[1,2,3,4].map(n=>`<button data-a="jump" data-n="${n}">صفحة ${n}</button>`).join('')}</div>
+  return `<div class="bar" aria-label="الصفحات"><button data-a="back">السباحين</button>${(S.lv?[1,2,3,4]:[1]).map(n=>`<button data-a="jump" data-n="${n}">صفحة ${n}</button>`).join('')}</div>
   <div class="wrap"><div class="who"><h2>${esc(val('name')||'سباح جديد')}</h2><p class="mut">${[p?.code&&'كود '+p.code,p?.branch].filter(Boolean).map(esc).join('، ')}</p>
-  ${ts.length?`<div class="row" style="margin-top:8px"><select id="pick" aria-label="تاريخ الاختبار"><option value="" ${S.tid?'':'selected'}>اختبار جديد</option>${ts.map(t=>`<option value="${esc(t.id)}" ${t.id===S.tid?'selected':''}>اختبار ${fmt(t.date)}</option>`).join('')}</select>${S.tid?'<button data-a="delTest">امسح الاختبار ده</button>':''}</div>`:''}</div>
-  ${page1()}${page(2,'(FLEXIBILITY TEST)',P2.map(table).join(''))}${page(3,'(FLEXIBILITY TEST)',P3.map(table).join(''))}${page(4,'FITNESS TEST',P4.map(table).join(''))}
+  ${ts.length?`<div class="row" style="margin-top:8px"><select id="pick" aria-label="تاريخ الاختبار"><option value="" ${S.tid?'':'selected'}>اختبار جديد</option>${ts.map(t=>`<option value="${esc(t.id)}" ${t.id===S.tid?'selected':''}>اختبار ${LV[lvOf(t)].n} ${fmt(t.date)}</option>`).join('')}</select>${S.tid?'<button data-a="delTest">امسح الاختبار ده</button>':''}</div>`:''}${S.tid?'':`<p style="margin:12px 0 6px;font-weight:700">نوع الاختبار</p>${picker()}`}</div>
+  ${page1()}${S.lv?LV[S.lv].pages.map((ts,i)=>page(i+2,i<2?'(FLEXIBILITY TEST)':'FITNESS TEST',ts.map(table).join(''))).join(''):`<div class="who"><p style="margin-bottom:8px;font-weight:700">اختار نوع الاختبار عشان الصفحات تظهر</p>${picker()}</div>`}
   ${p?.own?'<p class="pad" style="padding-bottom:14px"><button data-a="delSwim">امسح السباح</button></p>':''}<div style="height:76px"></div></div>
-  <div class="save"><div class="wrap pad"><span class="mut">${S.tid?'اختبار '+fmt(tests.find(t=>t.id===S.tid)?.date):'اختبار جديد'}</span><button class="p" data-a="save">احفظ</button></div></div>`}
+  <div class="save"><div class="wrap pad"><span class="mut">${S.tid?`اختبار ${LV[S.lv].n} ${fmt(tests.find(t=>t.id===S.tid)?.date)}`:'اختبار جديد'+(S.lv?' '+LV[S.lv].n:'')}</span><button class="p" data-a="save">احفظ</button></div></div>`}
 // أول مرة بس: اللينك اللي فيه #setup=... بيخلّيه يختار الرقم السري. بعد كده بيكتب الرقم مرة واحدة على كل موبايل.
 const loginView=()=>`<div class="home"><form class="wrap pad"><h1>(أحضر يا سباح)</h1>${S.setup?'<p style="margin-bottom:12px">اختار رقم سري للاختبار، 6 أرقام أو أكتر. مش لازم يبقى نفس رقم صفحة الحضور.</p>':''}<label for="pin">${S.setup?'الرقم السري الجديد':'الرقم السري بتاع الاختبار'}</label><input id="pin" type="password" inputmode="numeric" autocomplete="${S.setup?'new':'current'}-password">${S.setup?'<label for="pin2">اكتبه تاني</label><input id="pin2" type="password" inputmode="numeric" autocomplete="new-password">':''}<button class="p" style="width:100%;margin-top:12px">${S.setup?'احفظ الرقم وافتح':'افتح'}</button><p role="alert" class="err">${esc(S.msg)}</p></form><img src="logo.png" alt="Abdalla Gaber Fitness Coach"></div>`;
 function render(){$('app').innerHTML=S.view==='login'?loginView():S.view==='form'?form():list();if(S.view==='form')signature()}
@@ -132,9 +140,9 @@ function render(){$('app').innerHTML=S.view==='login'?loginView():S.view==='form
 function refresh(){note();if(S.view!=='list')return;if(document.activeElement===$('q')&&$('rows'))$('rows').innerHTML=rows();else{const y=$('rows')?.scrollTop||0;render();if($('rows'))$('rows').scrollTop=y}}
 function open(id,tid){
   const p=who(id);if(!p)return go({view:'list'});
-  const d=docOf(p),ts=testsOf(p);let x=tid===''?null:ts.find(t=>t.id===tid)||ts[0],t=x?JSON.parse(JSON.stringify(x.t||{})):{},dt=false;tid=x?.id||'';
-  try{const k=JSON.parse(localStorage.getItem(DK)||'null');if(k&&p.ids.includes(k.id)&&k.t&&(!k.tid||ts.some(z=>z.id===k.tid))){t=k.t;tid=k.tid||'';dt=true;toast('رجّعنا الاختبار اللي ما اتحفظش')}}catch{}
-  go({view:'form',id:d?.id||p.ids[0],tid,base:p.f,f:{...d?.f},sign:d?.sign||'',t,df:false,dt});
+  const d=docOf(p),ts=testsOf(p);let x=tid===''?null:ts.find(t=>t.id===tid)||ts[0],t=x?JSON.parse(JSON.stringify(x.t||{})):{},dt=false,lv=x?lvOf(x):'';tid=x?.id||'';
+  try{const k=JSON.parse(localStorage.getItem(DK)||'null');if(k&&p.ids.includes(k.id)&&k.t&&(!k.tid||ts.some(z=>z.id===k.tid))){t=k.t;lv=lvOf(k);tid=k.tid||'';dt=true;toast('رجّعنا الاختبار اللي ما اتحفظش')}}catch{}
+  go({view:'form',id:d?.id||p.ids[0],tid,base:p.f,f:{...d?.f},sign:d?.sign||'',lv,t,df:false,dt});
 }
 async function write(fn,ok){
   if(!db){toast('الحفظ مش متاح دلوقتي. استنى لما السباحين يحمّلوا وجرّب تاني.');return false}
@@ -149,7 +157,10 @@ const mark=(r,i)=>document.querySelectorAll(`[data-r="${r}"]`).forEach(e=>{const
 const A={
  dd(){dd=!dd;$('panel').hidden=!dd;$('dd').setAttribute('aria-expanded',dd)},
  open(b){dd=false;q='';open(b.dataset.id)},
- new(){dd=false;go({view:'form',id:'',tid:'',base:{},f:{},sign:'',t:{},df:false,dt:false})},
+ new(){dd=false;go({view:'form',id:'',tid:'',base:{},f:{},sign:'',lv:'',t:{},df:false,dt:false})},
+ async lv(b){const v=b.dataset.v;if(v===S.lv)return;const lost=Object.keys(S.t).filter(k=>!inLevel(v,k));
+  if(lost.length&&!await ask(`فيه نتايج مش موجودة في اختبار ال${LV[v].n} وهتتمسح. تكمّل؟`,'كمّل'))return;
+  lost.forEach(k=>delete S.t[k]);S.lv=v;if(S.dt)keep();const y=scrollY;render();scrollTo(0,y)},
  async back(){if(await leave()){drop();go({view:'list'})}},
  jump(b){$('page-'+b.dataset.n).scrollIntoView()},
  clear(){S.sign='';S.df=true;signature()},
@@ -162,7 +173,7 @@ const A={
   const p=S.id?who(S.id):null,sref=S.id?db.collection('swimmers').doc(S.id):db.collection('swimmers').doc(),old=people.find(d=>d.id===S.id);
   const person=JSON.parse(JSON.stringify({f:S.f,sign:S.sign,base:S.base,code:p?.code||'',branch:p?.branch||'',own:p?!!p.own:true,at:old?.at||Date.now()}));
   const has=S.dt&&(Object.keys(S.t).length||S.tid),tref=has?(S.tid?db.collection('tests').doc(S.tid):db.collection('tests').doc()):null,prev=tests.find(t=>t.id===S.tid);
-  const test=has?{swimmerId:sref.id,name:val('name'),date:prev?.date||today(),savedAt:prev?.savedAt||Date.now(),t:JSON.parse(JSON.stringify(S.t))}:null;
+  const test=has?{swimmerId:sref.id,name:val('name'),date:prev?.date||today(),savedAt:prev?.savedAt||Date.now(),lv:S.lv,t:JSON.parse(JSON.stringify(S.t))}:null;
   if(await write(async()=>{if(S.df||!old)await sref.set(person);if(has)await tref.set(test)},'اتحفظ')){
    put(people,{...person,id:sref.id});if(has)put(tests,{...test,id:tref.id});drop();
    const y=scrollY;S={...S,id:sref.id,tid:has?tref.id:S.tid,df:false,dt:false};render();scrollTo(0,y)}},

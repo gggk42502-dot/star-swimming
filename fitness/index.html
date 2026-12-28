@@ -21,6 +21,7 @@ button.p{background:#d80000;border-color:#d80000}button:disabled{opacity:.55}
 .home>.wrap{width:100%}.home h1{color:var(--red);text-align:center;font-size:clamp(34px,10vw,52px);line-height:1.2;text-shadow:0 2px 6px #000;margin-bottom:28px}.home>img{width:170px;margin:auto auto 0}
 #dd{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:60px;font-size:20px;background:#fff;color:#111;border:0;border-radius:8px;padding-inline:18px}#dd i{width:12px;height:12px;border:solid var(--red);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px)}#dd[aria-expanded=true] i{transform:rotate(225deg)}
 #panel{background:#1c1c1c;border:1px solid #777;border-radius:8px;padding:12px;margin-top:6px}#rows{max-height:44vh;overflow-y:auto;margin-top:10px;padding-inline-end:4px}.other{width:100%;margin-top:12px}
+.lv{display:flex;gap:8px}.lv button{flex:1;min-height:52px;font-size:18px}
 .home label{display:block;font-weight:700;margin:10px 0 6px}.err{margin-top:10px;color:var(--yel);font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1 1 180px}
 #q,#pin,#pin2{width:100%;min-height:46px;font:inherit;padding:8px 12px;border:1px solid #888;border-radius:6px;background:#fff;color:#111}
@@ -65,5 +66,5 @@ dialog{border:0;border-radius:10px;padding:20px;max-width:min(400px,calc(100vw -
 <datalist id="yn"><option value="نعم"><option value="لا"></datalist>
 <dialog id="dlg"><p id="dmsg"></p><div class="row"><button id="dyes" class="p"></button><button id="dno">رجوع</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body></html>
