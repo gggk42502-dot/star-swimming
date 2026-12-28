@@ -163,6 +163,9 @@ svg{width:22px;height:22px}
 .nimg{position:absolute;bottom:8px;left:8px;background:rgba(11,37,69,.78);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:3px 8px}
 .opts button{display:flex;flex-direction:column;align-items:center;min-width:56px;line-height:1.25;font-family:inherit;color:var(--ink)}
 .opts button small{font-weight:600;font-size:11px;color:var(--mut)}
+.opts button small.np{color:var(--ink);font-weight:800;font-size:12px}
+.opts button small.op{text-decoration:line-through;font-weight:500}
+.opts button.on small.np{color:#fff}
 .opts button.on small{color:#cfe3f7}
 .opts button:disabled{opacity:.45;cursor:not-allowed;background:#f1f4f8}
 .opts button:disabled b{text-decoration:line-through}

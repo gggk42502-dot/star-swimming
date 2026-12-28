@@ -46,7 +46,7 @@ function product(h){var p=P[h];if(!p)return;var body=$("#sheet .sheetbody");var 
   var g=(p.g&&p.g.length?p.g:[p.img]);
   function colorsFor(){if(p.ca){if(!sel.s)return null;return (p.ca[sel.s]||[]).map(function(c){return [c[0],0,c[1]]})}return p.col||[]}
   function hasCol(){return !!(p.ca||(p.col&&p.col.length))}
-  function curPrice(){var z=sizeOf(p,sel.s);return z?[z[2],z[1]]:[p.from||p.d,p.from?null:p.o]}
+  function curPrice(){var z=sizeOf(p,sel.s);return z?[z[2],z[1]]:[p.from||p.d,p.from?p.fromo:p.o]}
   function render(){var pr=curPrice();var cols=colorsFor();var H=[];
     H.push('<div class="gal">'+g.map(function(u,i){return gimg(u,p.t+(i?" "+(i+1):""),420)}).join("")+'</div>');
     if(g.length>1)H.push('<p class="gcount">'+g.length+' صور، اسحب علشان تشوفهم</p>');
@@ -54,8 +54,8 @@ function product(h){var p=P[h];if(!p)return;var body=$("#sheet .sheetbody");var 
     H.push('<div class="price">'+(p.from&&!sel.s?'<small class="from">يبدأ من</small>':'')+'<b>'+money(pr[0])+'</b>'+(pr[1]&&pr[1]>pr[0]?'<s>'+money(pr[1])+'</s><span class="off" style="position:static">-'+Math.round((pr[1]-pr[0])*100/pr[1])+'%</span>':'')+'</div>');
     H.push('<p class="avl">'+stockText(p)+'</p>');
     if(on){
-      if(p.sz){H.push('<p class="lbl">اختار المقاس<span class="req">مطلوب</span></p>'+(p.sz.some(function(z){return z[3]})?'<p class="ohint">المقاسات المشطوبة خلصانة دلوقتي</p>':'')+'<div class="opts">'+p.sz.map(function(z){return '<button type="button" data-sz="'+esc(z[0])+'"'+(z[3]?' disabled':'')+(sel.s===z[0]?' class="on"':'')+'><b>'+esc(z[0])+'</b><small>'+(z[3]?'نفد':money(z[2]))+'</small></button>'}).join("")+'</div>')}
-      if(hasCol()){H.push('<p class="lbl">اختار اللون<span class="req">مطلوب</span></p>');
+      if(p.sz){H.push('<p class="lbl">اختار المقاس <span class="req">مطلوب</span></p>'+(p.sz.some(function(z){return z[3]})?'<p class="ohint">المقاسات المشطوبة خلصانة دلوقتي</p>':'')+'<div class="opts">'+p.sz.map(function(z){return '<button type="button" data-sz="'+esc(z[0])+'"'+(z[3]?' disabled':'')+(sel.s===z[0]?' class="on"':'')+'><b>'+esc(z[0])+'</b>'+(z[3]?'<small>نفد</small>':'<small class="np">'+money(z[2])+'</small>'+(z[1]>z[2]?'<small class="op">'+money(z[1])+'</small>':''))+'</button>'}).join("")+'</div>')}
+      if(hasCol()){H.push('<p class="lbl">اختار اللون <span class="req">مطلوب</span></p>');
         if(cols===null)H.push('<p class="ohint">اختار المقاس الأول علشان تظهر الألوان المتاحة فيه</p>');
         else if(!cols.length)H.push('<p class="ohint">مفيش ألوان متاحة في المقاس ده دلوقتي، اسألنا على واتساب</p>');
         else H.push('<div class="opts col">'+cols.map(function(c){return '<button type="button" data-co="'+esc(c[0])+'"'+(c[1]?' disabled':'')+(sel.c===c[0]?' class="on"':'')+'><b>'+esc(c[0])+'</b>'+(c[1]?'<small>نفد</small>':(c[2]?'<small>باقي '+c[2]+'</small>':''))+'</button>'}).join("")+'</div>')}

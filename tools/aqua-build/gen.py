@@ -122,6 +122,7 @@ for it in items:
     it["tip"] = d.get("desc") or ""
     prices = [s[2] for s in sz if not s[3]] or [it["d"]]
     it["from"] = min(prices) if len(set(s[2] for s in sz)) > 1 else None
+    it["fromo"] = min((s for s in sz if not s[3]), key=lambda s: s[2], default=[0, it["o"]])[1] if it["from"] is not None else None
     it["needs"] = bool(sz or col or it.get("ca"))
 print("with sizes:", sum(1 for i in items if i["sz"]), "with colors:", sum(1 for i in items if i["col"] or i.get("ca")),
       "galleries >1:", sum(1 for i in items if len(i["g"]) > 1))
@@ -162,7 +163,7 @@ def card(it):
     else:
         acts = f'<a class="btn ghost" href="{E(wa_link(ask))}" target="_blank" rel="noopener">اسأل عليه على واتساب</a>'
     if it["from"] is not None:
-        pr = f'<div class="price"><small class="from">يبدأ من</small><b>EGP {it["from"]}</b></div>'
+        pr = f'<div class="price"><small class="from">يبدأ من</small><b>EGP {it["from"]}</b>' + (f'<s>EGP {it["fromo"]}</s>' if it["fromo"] > it["from"] else "") + '</div>'
     else:
         pr = f'<div class="price"><b>EGP {it["d"]}</b>' + (f'<s>EGP {it["o"]}</s>' if it["d"] < it["o"] else "") + '</div>'
     pc = off(it["o"], it["d"]) if it["from"] is None else max(off(z[1], z[2]) for z in it["sz"])
@@ -255,7 +256,7 @@ with open(os.path.join(OUT, "assets", "style.css"), "a", encoding="utf-8") as f:
             ".price .from{font-size:12px;color:var(--mut);margin-inline-end:4px}\n.pimg{position:relative}\n"
             ".nimg{position:absolute;bottom:8px;left:8px;background:rgba(11,37,69,.78);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:3px 8px}\n"
             ".opts button{display:flex;flex-direction:column;align-items:center;min-width:56px;line-height:1.25;font-family:inherit;color:var(--ink)}\n"
-            ".opts button small{font-weight:600;font-size:11px;color:var(--mut)}\n.opts button.on small{color:#cfe3f7}\n"
+            ".opts button small{font-weight:600;font-size:11px;color:var(--mut)}\n.opts button small.np{color:var(--ink);font-weight:800;font-size:12px}\n.opts button small.op{text-decoration:line-through;font-weight:500}\n.opts button.on small.np{color:#fff}\n.opts button.on small{color:#cfe3f7}\n"
             ".opts button:disabled{opacity:.45;cursor:not-allowed;background:#f1f4f8}\n.opts button:disabled b{text-decoration:line-through}\n"
             ".opts.col button{direction:rtl}\n.ohint{font-size:12.5px;color:var(--mut);margin:2px 0 6px}\n.lbl .req{color:var(--red);font-weight:600;font-size:12px;margin-inline-start:6px}\n"
             ".guide{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px;text-align:center}\n.guide th,.guide td{border:1px solid var(--line);padding:6px 4px}\n.guide th{background:var(--bg)}\n"
@@ -303,6 +304,7 @@ for i in items:
         e["ca"] = i["ca"]
     if i["from"] is not None:
         e["from"] = i["from"]
+        e["fromo"] = i["fromo"]
     P[i["h"]] = e
 M = {"phone": PHONE, "store": STORE, "cats": {c[0]: c[1] for c in CATS}, "img": IMG_BASE}
 open(os.path.join(OUT, "assets", "products.js"), "w", encoding="utf-8").write("window.AQ=" + json.dumps({"p": P, "m": M}, ensure_ascii=False, separators=(",", ":")) + ";\n")
