@@ -172,6 +172,16 @@ svg{width:22px;height:22px}
 .opts.col button{direction:rtl}
 .ohint{font-size:12.5px;color:var(--mut);margin:2px 0 6px}
 .lbl .req{color:var(--red);font-weight:600;font-size:12px;margin-inline-start:6px}
+.bslot{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}
+.bslot.off{opacity:.55}
+.bhead{display:flex;gap:10px;align-items:center}
+.bhead img,.bph{width:56px;height:56px;object-fit:contain;border-radius:10px;background:var(--bg);flex:none}
+.bhead div{flex:1;min-width:0}
+.bhead small{display:block;color:var(--mut);font-size:12px}
+.bhead .bx{flex:none;padding:6px 10px;font-size:12px}
+.bslot select{width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.citem .bph{display:block}
+.h2 a{color:inherit}
 .guide{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px;text-align:center}
 .guide th,.guide td{border:1px solid var(--line);padding:6px 4px}
 .guide th{background:var(--bg)}

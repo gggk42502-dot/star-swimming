@@ -1,0 +1,29 @@
+{
+  "source": "https://aqua-swimming.com/bundles (checked 28 December 2026)",
+  "rule": "Aqua: discount % = pieces + 1 (2 pieces = 3%), bundle price rounded DOWN to 5. Ours: then 5% off and the owner's rounding.",
+  "slots": {
+    "goggles": {"t": "النظارة", "o": ["5015", "5010"]},
+    "cap": {"t": "بونيه علم مصر أرينا", "o": ["317"]},
+    "board": {"t": "البورد", "o": ["4000", "4001", "4002", "4003", "4005"]},
+    "snorkel": {"t": "سنوركل كاربون", "o": ["6002", "6003"]},
+    "fins": {"t": "زعانف سبيدو", "o": ["3000"]},
+    "robe": {"t": "برنس أكوا", "o": ["aqua-waterproof-robe", "aqua-waterproof-robe-x0"]},
+    "suit": {"t": "المايوه أو الشورت", "pick": true, "o": ["543", "548", "551", "552", "9000", "540", "8001", "544", "542", "545", "547", "549", "550", "553", "501", "541", "564", "565", "563", "515", "8002", "8003", "503", "507", "703", "704", "705", "8000", "546", "514", "527", "513", "701", "702", "706", "557", "558"]},
+    "bag": {"t": "الشنطة", "o": ["5004", "5005", "5006", "5000", "5001", "5002", "5003"]},
+    "pull": {"t": "البول بوي", "o": ["6011", "6012"]},
+    "paddles": {"t": "هاند بادلز", "o": ["6006", "6009", "6010"]},
+    "plugs": {"t": "سدادة الأنف والأذن", "o": ["6019", "5643"]},
+    "mouse": {"t": "ماوس السباحة", "o": ["6014"]},
+    "spray": {"t": "بخاخة تنظيف النظارة", "o": ["6022"]}
+  },
+  "bundles": [
+    {"id": "duo", "t": "أكوا ديو", "img": "https://aqua-swimming.com/images/bundles/set-2.webp", "s": ["goggles", "cap"]},
+    {"id": "flow", "t": "أكوا فلو", "img": "https://aqua-swimming.com/images/bundles/set-4.webp", "s": ["goggles", "cap", "board", "snorkel"]},
+    {"id": "sprint", "t": "أكوا سبرينت", "img": "https://aqua-swimming.com/images/bundles/set-5.webp", "s": ["goggles", "cap", "board", "snorkel", "fins"]},
+    {"id": "plus", "t": "أكوا بلس", "img": "https://aqua-swimming.com/images/bundles/set-6.webp", "s": ["goggles", "cap", "board", "snorkel", "fins", "robe"]},
+    {"id": "fit", "t": "أكوا فيت", "img": "https://aqua-swimming.com/images/bundles/set-7.webp", "s": ["goggles", "cap", "board", "snorkel", "fins", "robe", "suit"]},
+    {"id": "pro", "t": "أكوا برو", "img": "https://aqua-swimming.com/images/bundles/set-8.webp", "s": ["goggles", "cap", "board", "snorkel", "fins", "robe", "suit", "bag"]},
+    {"id": "luxe", "t": "أكوا لوكس", "img": "https://aqua-swimming.com/images/bundles/set-106.webp", "s": ["robe", "bag", "board", "fins", "goggles", "cap"]},
+    {"id": "elite", "t": "أكوا إيليت", "img": "https://aqua-swimming.com/images/bundles/set-13.webp", "s": ["goggles", "cap", "board", "snorkel", "fins", "robe", "suit", "bag", "pull", "paddles", "plugs", "mouse", "spray"]}
+  ]
+}

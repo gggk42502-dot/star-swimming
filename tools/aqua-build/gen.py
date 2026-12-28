@@ -185,7 +185,8 @@ SVG = open(os.path.join(MADWAVE, "index.html"), encoding="utf-8").read()
 SVG = re.search(r'<svg width="0" height="0".*?</svg>', SVG, re.S).group(0)
 
 def tabs(active, root):
-    out = [f'<a href="{root}" class="{"on" if active == "" else ""}">الرئيسية</a>']
+    out = [f'<a href="{root}" class="{"on" if active == "" else ""}">الرئيسية</a>',
+           f'<a href="{root}packages/" class="{"on" if active == "packages" else ""}">باكدجات</a>']
     for c in CATS:
         out.append(f'<a href="{root}{c[0]}/" class="{"on" if active == c[0] else ""}">{c[1]}</a>')
     return "".join(out)
@@ -223,6 +224,7 @@ def page(title, desc, root, active, main):
 <link rel="stylesheet" href="{root}assets/style.css?{V}">
 <script defer src="{root}assets/products.js?{V}"></script>
 <script defer src="{root}assets/app.js?{V}"></script>
+<script defer src="{root}assets/bundles.js?{V}"></script>
 </head>
 <body data-root="{root}">
 {SVG}
@@ -259,6 +261,9 @@ with open(os.path.join(OUT, "assets", "style.css"), "a", encoding="utf-8") as f:
             ".opts button small{font-weight:600;font-size:11px;color:var(--mut)}\n.opts button small.np{color:var(--ink);font-weight:800;font-size:12px}\n.opts button small.op{text-decoration:line-through;font-weight:500}\n.opts button.on small.np{color:#fff}\n.opts button.on small{color:#cfe3f7}\n"
             ".opts button:disabled{opacity:.45;cursor:not-allowed;background:#f1f4f8}\n.opts button:disabled b{text-decoration:line-through}\n"
             ".opts.col button{direction:rtl}\n.ohint{font-size:12.5px;color:var(--mut);margin:2px 0 6px}\n.lbl .req{color:var(--red);font-weight:600;font-size:12px;margin-inline-start:6px}\n"
+            ".bslot{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}\n.bslot.off{opacity:.55}\n"
+            ".bhead{display:flex;gap:10px;align-items:center}\n.bhead img,.bph{width:56px;height:56px;object-fit:contain;border-radius:10px;background:var(--bg);flex:none}\n"
+            ".bhead div{flex:1;min-width:0}\n.bhead small{display:block;color:var(--mut);font-size:12px}\n.bhead .bx{flex:none;padding:6px 10px;font-size:12px}\n.bslot select{width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit}\n.citem .bph{display:block}\n.h2 a{color:inherit}\n"
             ".guide{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px;text-align:center}\n.guide th,.guide td{border:1px solid var(--line);padding:6px 4px}\n.guide th{background:var(--bg)}\n"
             "details.gd{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px}\ndetails.gd summary{font-weight:700;cursor:pointer}\n"
             ".tip{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px}\n.gcount{font-size:12px;color:var(--mut);margin:-6px 0 10px}\n")
@@ -277,6 +282,50 @@ for c in CATS:
     open(os.path.join(OUT, c[0], "index.html"), "w", encoding="utf-8").write(
         page(f"{c[1]} | {STORE}", c[2] + " بأسعار مخفضة والطلب على واتساب.", "../", c[0], main))
 
+# packages (Aqua's bundles page): same pieces and rules, our 5% on top
+BD = json.load(open(os.path.join(SRC, "bundles.json"), encoding="utf-8"))
+by_code = {}
+for i in items:
+    by_code.setdefault(i["k"], i["h"])
+IT = {i["h"]: i for i in items}
+SLOTS = {}
+for k, sl in BD["slots"].items():
+    hs = []
+    for c in sl["o"]:
+        h = c if c in IT else by_code.get(c)
+        assert h, ("bundle item not in catalog", k, c)
+        hs.append(h)
+    SLOTS[k] = {"t": sl["t"], "o": hs, "pick": bool(sl.get("pick"))}
+def item_price(h):
+    it = IT[h]
+    ok = [s[1] for s in it["sz"] if not s[3]]
+    return min(ok) if ok else it["o"]
+def bundle_price(slots):
+    s = 0
+    for k in slots:
+        sl = SLOTS[k]
+        s += min(item_price(h) for h in sl["o"]) if sl["pick"] else item_price(sl["o"][0])
+    n = len(slots)
+    pc = min(n + 1, 14) if n >= 2 else 0
+    aq = int(s * (100 - pc) / 100 // 5 * 5)
+    return s, price(aq)
+BLIST = []
+for b in BD["bundles"]:
+    s, our = bundle_price(b["s"])
+    BLIST.append(dict(b, sum=s, our=our, off=int(math.floor((s - our) * 100 / s + 0.5))))
+def bcard(b):
+    names = "، ".join(SLOTS[k]["t"] for k in b["s"])
+    return (f'<article class="card"><button class="pimg" type="button" data-bundle="{b["id"]}" aria-label="تفاصيل {E(b["t"])}">'
+            f'<img src="{E(b["img"])}" alt="{E(b["t"])}" width="400" height="400" loading="lazy" referrerpolicy="no-referrer"><span class="off">-{b["off"]}%</span></button>'
+            f'<div class="pinfo"><h3>{E(b["t"])}</h3><p class="code">{len(b["s"])} قطعة: {E(names)}</p>'
+            f'<div class="price"><small class="from">يبدأ من</small><b>EGP {b["our"]}</b><s>EGP {b["sum"]}</s></div>'
+            f'<div class="acts"><button class="btn add" type="button" data-bundle="{b["id"]}">اختار قطع الباكدج</button></div></div></article>')
+pmain = ('<section class="cathead wrap"><h1>باكدجات</h1><p>اختار الباكدج وحدد المقاس واللون لكل قطعة. كل ما القطع تزيد الخصم بيزيد، ولو شلت قطعة الخصم بيقل.</p></section>\n'
+         f'<section class="wrap"><div class="grid">{"".join(bcard(b) for b in BLIST)}</div></section>')
+os.makedirs(os.path.join(OUT, "packages"))
+open(os.path.join(OUT, "packages", "index.html"), "w", encoding="utf-8").write(
+    page(f"باكدجات | {STORE}", "باكدجات أدوات سباحة بخصم أكبر، والطلب على واتساب.", "../", "packages", pmain))
+
 # home
 tiles = []
 for c in CATS:
@@ -288,6 +337,7 @@ main = (f'<section class="hero"><div class="heroin">\n<p class="kicker">خصم �
         '<h1>كل أدوات السباحة<br>بسعر أقل والطلب على واتساب</h1>\n'
         f'<p>{len(items)} منتج في {len(CATS)} قسم، بكل المقاسات والألوان والصور. الدفع عند الاستلام.</p>\n'
         '<button class="hsearch" type="button" data-search-open><svg viewBox="0 0 24 24"><use href="#i-search"/></svg> دوّر على منتج</button>\n</div></section>\n'
+        f'<section class="wrap"><h2 class="h2"><a href="packages/">باكدجات</a></h2><div class="grid">{"".join(bcard(b) for b in BLIST[:4])}</div></section>\n'
         f'<section class="wrap"><h2 class="h2">الأقسام</h2><div class="tiles">{"".join(tiles)}</div></section>\n'
         f'<section class="wrap"><h2 class="h2">منتجات مختارة</h2><div class="grid">{"".join(card(i) for i in featured)}</div></section>')
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
@@ -306,7 +356,8 @@ for i in items:
         e["from"] = i["from"]
         e["fromo"] = i["fromo"]
     P[i["h"]] = e
-M = {"phone": PHONE, "store": STORE, "cats": {c[0]: c[1] for c in CATS}, "img": IMG_BASE}
+M = {"phone": PHONE, "store": STORE, "cats": {c[0]: c[1] for c in CATS}, "img": IMG_BASE,
+     "bundles": {"slots": SLOTS, "list": [{"id": b["id"], "t": b["t"], "img": b["img"], "s": b["s"]} for b in BLIST]}}
 open(os.path.join(OUT, "assets", "products.js"), "w", encoding="utf-8").write("window.AQ=" + json.dumps({"p": P, "m": M}, ensure_ascii=False, separators=(",", ":")) + ";\n")
 # old section links from the first version keep working
 for old in ("boards-fins", "more"):
@@ -315,6 +366,9 @@ for old in ("boards-fins", "more"):
         '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../">'
         f'<title>{STORE}</title></head><body><a href="../">{STORE}</a></body></html>\n')
 shutil.copy(os.path.join(SRC, "app.js"), os.path.join(OUT, "assets", "app.js"))
+shutil.copy(os.path.join(SRC, "bundles.js"), os.path.join(OUT, "assets", "bundles.js"))
+for b in BLIST:
+    print("bundle", b["id"], len(b["s"]), "pieces", b["sum"], "->", b["our"], f'({b["off"]}%)')
 
 json.dump({"name": f"{STORE} أدوات سباحة", "short_name": STORE, "start_url": "./", "scope": "./", "display": "standalone",
            "background_color": "#ffffff", "theme_color": "#0b2545", "lang": "ar", "dir": "rtl",

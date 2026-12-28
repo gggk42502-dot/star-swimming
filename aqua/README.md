@@ -67,3 +67,19 @@ and prints the count per category. Then commit and push `main`.
 2. For changed or new products, re-read the product page and update `details.tsv`.
 3. Re-check the robe colors per size in the browser and update `robecolors.txt`.
 4. Rebuild, commit, push, and tell the owner in Egyptian Arabic what changed.
+
+## Packages (باكدجات) — `aqua/packages/`
+
+Copied from Aqua's bundles page `https://aqua-swimming.com/bundles` (the builder at `?level=N`).
+Data is in `tools/aqua-build/bundles.json`: the 8 packages (أكوا ديو، فلو، سبرينت، بلس، فيت، برو، لوكس، إيليت),
+their pieces, and for each piece the products the buyer can switch to ("تغيير الموديل"), by Aqua product code.
+Every code must exist in `raw.txt` or the build stops.
+
+Price rule, same as Aqua's builder, then ours on top:
+- Aqua: sum of the chosen pieces' Aqua prices (each size's own price), discount % = number of pieces + 1
+  (2 pieces = 3%, 13 pieces = 14%, max 14%), rounded **down** to 5.
+- By Shawky: that Aqua package price, minus 5%, then the owner's rounding rule above.
+- Removing a piece lowers the discount, like on Aqua. The "المايوه أو الشورت" piece must be picked by the buyer.
+
+Daily sync: re-check the bundles page (package names, pieces, prices "قبل/بعد") and each piece's
+"تغيير الموديل" list; update `bundles.json` if anything changed, then rebuild.
