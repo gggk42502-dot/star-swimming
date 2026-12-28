@@ -9,7 +9,8 @@ MADWAVE = sys.argv[2]  # existing store folder (for shared assets)
 PHONE = "201090768199"
 PHONE_LOCAL = "01090768199"
 STORE = "By Shawky"
-V = "v2"
+import time
+V = time.strftime("%Y%m%d%H%M%S")  # new each build, so phones load the new prices
 
 CATS = [  # slug, Aqua's own category name, blurb, Aqua category id
     ("robes", "برنس وتربروف أكوا", "برنس وتربروف أكوا للأطفال والكبار بكل المقاسات والألوان.", 6),
