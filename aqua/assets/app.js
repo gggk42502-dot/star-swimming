@@ -6,7 +6,7 @@ var $=function(s,el){return (el||document).querySelector(s)};
 var $$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s))};
 var money=function(n){return "EGP "+Number(n).toLocaleString("en-US")};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-function imgTag(p,w,cls){return '<img src="'+esc(p.th)+'" data-full="'+esc(p.img)+'" onerror="if(this.src!==this.dataset.full)this.src=this.dataset.full" alt="" width="'+w+'" height="'+w+'" loading="lazy"'+(cls?' class="'+cls+'"':'')+'>'}
+function imgTag(p,w,cls){return '<img src="'+esc(p.th)+'" data-full="'+esc(p.img)+'" onerror="if(this.src!==this.dataset.full)this.src=this.dataset.full" alt="" width="'+w+'" height="'+w+'" loading="lazy" referrerpolicy="no-referrer"'+(cls?' class="'+cls+'"':'')+'>'}
 function catUrl(h){var p=P[h];if(!p)return ROOT;return ROOT+p.c+"/#p-"+h}
 function optName(h){var p=P[h];return (p&&M.opt[p.c])||"المقاس أو اللون"}
 
@@ -36,7 +36,7 @@ function stockText(p){if(!p.st)return '<span class="badge wait">غير متوف�
 
 function product(h){var p=P[h];if(!p)return;var body=$("#sheet .sheetbody");var sel={o:"",q:1};
   var on=p.st>0;
-  body.innerHTML='<div class="gal"><img src="'+esc(p.img)+'" alt="'+esc(p.t)+'" width="420" height="420"></div><h2 id="sheet-title">'+esc(p.t)+'</h2><p class="sz">كود المنتج: <bdi dir="ltr">'+esc(p.k)+'</bdi></p>'+
+  body.innerHTML='<div class="gal"><img referrerpolicy="no-referrer" src="'+esc(p.img)+'" alt="'+esc(p.t)+'" width="420" height="420"></div><h2 id="sheet-title">'+esc(p.t)+'</h2><p class="sz">كود المنتج: <bdi dir="ltr">'+esc(p.k)+'</bdi></p>'+
    '<div class="price"><b>'+money(p.d)+'</b><s>'+money(p.o)+'</s><span class="off" style="position:static">-5%</span></div>'+
    '<p class="avl">'+stockText(p)+'</p>'+
    (on?('<label class="fld"><span>'+esc(optName(h))+' (اختياري، أو حدده على واتساب)</span><input data-opt placeholder="مثال: '+(optName(h)==="اللون"?"أزرق":optName(h)==="المقاس"?"10":"أسود أو مقاس M")+'"></label>'+
