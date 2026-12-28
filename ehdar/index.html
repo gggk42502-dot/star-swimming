@@ -101,6 +101,7 @@ main{position:relative;max-width:560px;margin:-34px auto 0;padding:0 16px 40px}
 .zoom{flex-direction:column;gap:12px;background:rgba(0,0,0,.9);cursor:zoom-out}
 .zoom img{display:block;width:min(88vw,420px);height:auto;max-height:72vh;object-fit:contain;border-radius:18px}
 .zoom b{color:var(--gold);font-size:19px;text-align:center}
+
 .zoom button{border:1.5px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;min-height:44px;padding:6px 28px;font-weight:700}
 
 /* نقط الشهر */
@@ -291,26 +292,27 @@ document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && 
 
 /* ---------- إضافة صورة السباح (نفس سكريبت وفولدر «صور السباحين») ---------- */
 var PHOTO_API = 'https://script.google.com/macros/s/AKfycbxcbMIgZbuaC7IyxBPN3jKMJ3HO__cfOBjIzqj6jjEVcQRDGDIVvycOl6fnGCF_B4cW/exec';
-var PH = { codes: null, rep: null, data: '', small: '', busy: false };
+var PH = { rep: null, data: '', small: '', busy: false };
 function phKey(rep) { return 'photo_' + S.br + '_' + rep.code; }
-function sameCode(a, b) { return String(a).trim().replace(/^0+/, '') === String(b).trim().replace(/^0+/, ''); }
 function showHero() {
   var rep = S.rep;
   if (!rep) return setHero('');
-  // الصورة اللي لسه مرفوعة من الموبايل ده بتظهر على طول، لأن السيرفر بيحفظ «مفيش صورة» لحد ٦ ساعات
+  // الصورة اللي لسه مرفوعة من الموبايل ده بتظهر على طول، من غير ما نستنى السيرفر
   if (rep.photo) save(phKey(rep));
   var src = rep.photo || load(phKey(rep));
-  if (src) return setHero(src);
-  if (PH.codes) return setHero('', canAdd(rep));
-  setHero('');
-  fetch(PHOTO_API).then(function (r) { return r.json(); }).then(function (r) {
-    if (!r || !r.ok || !r.codes) return;
-    PH.codes = r.codes;
-    if (S.rep) showHero();
-  }).catch(function () {});   // مش عارفين مين ليه صورة: الدمبل يفضل
+  setHero(src, !src && rep.canAdd);
+  if (rep.asked) return;
+  rep.asked = true;
+  // الصورة من فولدر «صور السباحين»، وبنسأل عليها كل مرة عشان لو اتغيرت من صفحة الحضور تتغير هنا. taken = الكود ده ليه صورة باسم تاني، وسكريبت الرفع بيمسح أي صورة
+  // قديمة بنفس الكود، فمفيش علامة +. ولو الطلب وقع الدمبل يفضل
+  fetch(PHOTO_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'one', code: rep.code, name: rep.name }) })
+    .then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.ok) return;
+      if (r.d) rep.photo = r.d; else rep.canAdd = !!rep.code && !r.taken;
+      if (S.rep === rep) showHero();
+    }).catch(function () {});
 }
-// سكريبت الرفع بيمسح أي صورة قديمة بنفس الكود، فلو الكود ليه صورة على الدرايف مفيش علامة +
-function canAdd(rep) { return !!rep.code && !PH.codes.some(function (c) { return sameCode(c, rep.code); }); }
 function shrink(file, max, q) {
   return new Promise(function (ok, bad) {
     var url = URL.createObjectURL(file), img = new Image();
@@ -358,7 +360,7 @@ function sendPhoto() {
     .then(function (r) { return r.json(); })
     .then(function (r) {
       if (!r || !r.ok) throw new Error();
-      PH.busy = false; (PH.codes = PH.codes || []).push(rep.code);
+      PH.busy = false;
       save(key, small);
       closePhoto();
       if (S.rep && S.rep.code === rep.code) setHero(small);
