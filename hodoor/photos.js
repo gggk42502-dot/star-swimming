@@ -108,15 +108,20 @@
       img.src = u;
     });
   }
+  // الكاميرا على طول أو صورة من الاستوديو
+  function choose(z, k, name) {
+    tools(z, [btn('📷 افتح الكاميرا', true, function () { change(z, k, name, true); }),
+      btn('🖼️ من الاستوديو', false, function () { change(z, k, name); }), btn('إغلاق', false, close)]);
+  }
   // إضافة أو تغيير الصورة: اختيار ← معاينة ← رفع. سكريبت الرفع بينقل القديمة لسلة المهملات
-  function change(z, k, name) {
-    var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+  function change(z, k, name, cam) {
+    var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; if (cam) f.setAttribute('capture', 'environment');
     f.onchange = function () {
       if (!f.files[0]) return;
       Promise.all([shrink(f.files[0], 1200, .85), shrink(f.files[0], 320, .8)]).then(function (x) {
         z.querySelector('img').src = x[0]; z.querySelector('img').hidden = false; msg(z, 'اتأكد إن دي صورة ' + name + '.');
         var send = btn('ارفع الصورة', true, function () { upload(z, k, name, x, send); });
-        tools(z, [send, btn('اختار صورة تانية', false, function () { change(z, k, name); }), btn('إلغاء', false, close)]);
+        tools(z, [send, btn(cam ? 'صوّر تاني' : 'اختار صورة تانية', false, function () { change(z, k, name, cam); }), btn('إلغاء', false, close)]);
       }).catch(function () { msg(z, 'الملف ده مش صورة. جرّب صورة تانية.'); });
     };
     f.click();
@@ -145,8 +150,8 @@
     if (has) img.src = b.querySelector('img').src; else img.hidden = true;
     t.textContent = img.alt = li.querySelector('.nm').textContent;
     z.className = 'phz'; z.setAttribute('role', 'dialog'); z.append(img, t, document.createElement('p'), document.createElement('div')); z.onclick = close;
-    if (!has) msg(z, 'السباح ده مالوش صورة لسه.');
-    tools(z, [btn(has ? 'تغيير الصورة' : 'إضافة صورة', true, function () { change(z, k, t.textContent); }), btn('إغلاق', false, close)]);
+    if (has) tools(z, [btn('تغيير الصورة', true, function () { choose(z, k, t.textContent); }), btn('إغلاق', false, close)]);
+    else { msg(z, 'السباح ده مالوش صورة لسه. ضيف صورة:'); choose(z, k, t.textContent); }
     document.body.appendChild(z); z.querySelector('button').focus();
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
