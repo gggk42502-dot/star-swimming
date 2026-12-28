@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "By Shawky",
+  "short_name": "By Shawky",
+  "description": "متجر By Shawky: منتجات Mad Wave الأصلية ومنتجات AQUA Store",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b2545",
+  "theme_color": "#0b2545",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
