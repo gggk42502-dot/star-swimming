@@ -78,6 +78,8 @@ main{position:relative;max-width:560px;margin:-34px auto 0;padding:0 16px 40px}
 .bar{height:8px;margin-top:6px;border-radius:9px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--p)}
 .bar.low i{background:var(--a)}
+.vid{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;margin-top:8px;padding:8px 14px;border-radius:14px;background:#000;color:var(--gold);text-decoration:none}
+.vid span{color:#E9DFC2;font-size:13.5px}
 .wait{text-align:center;color:var(--muted);padding:18px 0}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
 .stage img.photo{border-radius:50%;object-fit:cover;object-position:50% 25%;border:3px solid var(--gold);box-shadow:0 10px 30px -8px rgba(212,175,55,.7);background:#1a1405}
@@ -399,6 +401,15 @@ function renderLogin() {
   });
   if (!S.code) setTimeout(function () { var el = $('code'); if (el) el.focus(); }, 50);
 }
+// فيديوهات المدرب للسباح (من لينكات صفحة «ملاحظات السباحين»)، من غير نص الملاحظة
+function videosHtml(list) {
+  var rows = (list || []).map(function (v) {
+    return (v.links || []).filter(function (u) { return /^https?:\/\//i.test(u); }).map(function (u, i, a) {
+      return '<a class="vid" href="' + esc(u) + '" target="_blank" rel="noopener"><b>▶ افتح الفيديو' + (a.length > 1 ? ' ' + ar(i + 1) : '') + '</b><span>' + esc(pDay(v.date)) + '</span></a>';
+    }).join('');
+  }).join('');
+  return rows ? '<h4 class="h4">فيديوهات من المدرب ليك</h4>' + rows : '';
+}
 function renderReport() {
   showHero();
   var rep = S.rep, r = rep.ev, h = '<div class="card">' +
@@ -419,6 +430,7 @@ function renderReport() {
       }).join('') + '</div>';
     }).join('');
   }
+  if (!S.busy) h += videosHtml(rep.videos);
   $('app').innerHTML = h + '</div><p class="foot">' + esc(rep.coach || 'كابتن عبد الله جابر') + '</p>';
   $('out').onclick = function () { save('code'); save('br'); S = { code: '', br: '', back: false, rep: null, busy: false, err: '' }; setHero(''); renderLogin(); };
   [].forEach.call(document.querySelectorAll('[data-m]'), function (b) {
