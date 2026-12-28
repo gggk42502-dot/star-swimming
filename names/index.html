@@ -128,7 +128,7 @@
     list.forEach(function (r) {
       t += '<tr class="row" data-f="' + esc(norm(r[1].split(' ')[0])) + '" data-c="' + esc(r[0]) + '">'
          + '<td class="code">' + esc(r[0]) + '</td><td class="name">' + esc(r[1]) + '</td>'
-         + '<td class="pic"><button class="add" type="button" data-code="' + esc(r[0]) + '" data-name="' + esc(r[1]) + '">إضافة صورة</button></td>'
+         + '<td class="pic"><button class="add" type="button" data-code="' + esc(r[0]) + '" data-name="' + esc(r[1]) + (r[2] ? '" data-done="1' : '') + '">إضافة صورة</button></td>'
          + '<td class="when"><button class="tm" type="button" data-b="' + esc(branch) + '" data-code="' + esc(r[0]) + '" data-name="' + esc(r[1]) + '"></button></td></tr>';
     });
     return t + '</tbody></table>';
@@ -233,7 +233,7 @@
       .then(function (res) {
         busy = false; cancelB.disabled = false;
         if (!res || !res.ok) throw new Error();
-        doneCodes[cur.dataset.code] = 1; markDone();
+        cur.dataset.done = '1'; markDone();
         setState('الصورة اترفعت بنجاح. شكراً!'); sendB.hidden = true; cancelB.textContent = 'تمام';
       })
       .catch(function () {
@@ -309,12 +309,12 @@
     }).catch(function () { tlock(false); tsay('المواعيد ماتحفظتش. اتأكد إن النت شغال وجرّب تاني.', true); });
   });
 
-  // السباحين اللي ليهم صورة بيبقى زرارهم أخضر
+  // السباحين اللي ليهم صورة بيبقى زرارهم أخضر: بالكود والاسم من السيرفر (data-done)، وبالكود بس لو الأسامي جت من الرابط القديم
   var doneCodes = {};
   function setDone(b) { b.textContent = '✓ اتضافت'; b.classList.add('done'); }
   function markDone() {
     Array.prototype.forEach.call(document.querySelectorAll('.add'), function (b) {
-      if (doneCodes[b.dataset.code]) setDone(b);
+      if (b.dataset.done || doneCodes[b.dataset.code]) setDone(b);
     });
   }
   // الأسامي بتيجي على طول من شيت «سيستم الفروع #3» ومعاها مين رفع صورة.
@@ -332,7 +332,6 @@
     .then(function (r) { return r.json(); })
     .then(function (res) {
       if (!res || !res.ok || !res.branches) throw new Error();
-      (res.codes || []).forEach(function (c) { doneCodes[String(c)] = 1; });
       render(res);
     })
     .catch(fromOld);

@@ -303,13 +303,13 @@ function showHero() {
   setHero(src, !src && rep.canAdd);
   if (rep.asked) return;
   rep.asked = true;
-  // الصورة من فولدر «صور السباحين»، وبنسأل عليها كل مرة عشان لو اتغيرت من صفحة الحضور تتغير هنا. taken = الكود ده ليه صورة باسم تاني، وسكريبت الرفع بيمسح أي صورة
-  // قديمة بنفس الكود، فمفيش علامة +. ولو الطلب وقع الدمبل يفضل
+  // الصورة من فولدر «صور السباحين»، وبنسأل عليها كل مرة عشان لو اتغيرت من صفحة الحضور تتغير هنا.
+  // الرفع بيبدّل صورة نفس الكود والاسم بس، فالكود المتكرر في فرع تاني مابيتأثرش. ولو الطلب وقع الدمبل يفضل
   fetch(PHOTO_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action: 'one', code: rep.code, name: rep.name }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) return;
-      if (r.d) rep.photo = r.d; else rep.canAdd = !!rep.code && !r.taken;
+      if (r.d) rep.photo = r.d; else rep.canAdd = !!rep.code;
       if (S.rep === rep) showHero();
     }).catch(function () {});
 }
