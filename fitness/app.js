@@ -221,11 +221,14 @@ document.addEventListener('submit',async e=>{e.preventDefault();const v=digits($
     if(!/^\d{6,}$/.test(v))return say('الرقم لازم يبقى 6 أرقام أو أكتر.');
     if(digits($('pin2').value).trim()!==v)return say('الرقمين مش زي بعض.');
     busy=true;say('بيحفظ…');
-    try{await call({fn:'setup',code:S.setup,newPin:v})}catch(x){if(x.message!=='pin')say(x.msg||'الرقم ما اتحفظش. اتأكد إن النت شغال وجرّب تاني.');return}finally{busy=false}
+    try{await call({fn:'setup',code:S.setup,newPin:v})}catch(x){if(x.message==='done'){history.replaceState(null,'',location.pathname);login(x.msg)}else if(x.message!=='pin')say(x.msg||'الرقم ما اتحفظش. اتأكد إن النت شغال وجرّب تاني.');return}finally{busy=false}
     history.replaceState(null,'',location.pathname);
   }
-  pin=v;typed=true;S={view:'list'};render();load()});
+  // Kept right away, so leaving before the first answer does not ask again. A wrong PIN is removed by login().
+  pin=v;typed=true;savePin(v);navigator.storage?.persist?.().catch(()=>{});S={view:'list'};render();load()});
 const setup=/^#setup=(\w+)$/.exec(location.hash)?.[1];
 try{pin=localStorage.getItem(PK)||''}catch{}
-if(setup){pin='';S={view:'login',msg:'',setup};render()}else if(pin){render();load()}else login();
+// A phone that already signed in stays signed in, also when it opens the activation link again.
+if(setup&&pin)history.replaceState(null,'',location.pathname);
+if(setup&&!pin){S={view:'login',msg:'',setup};render()}else if(pin){render();load()}else login();
 }
