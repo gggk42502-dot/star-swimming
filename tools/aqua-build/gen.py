@@ -230,7 +230,7 @@ def page(title, desc, root, active, main):
 <script defer src="{root}assets/bundles.js?{V}"></script>
 </head>
 <body data-root="{root}">
-<script src="{root}assets/splash.js?v=1"></script>
+<script src="{root}assets/splash.js?v=2"></script>
 {SVG}
 <header class="top">
 <div class="topin">
@@ -369,7 +369,7 @@ for old in ("boards-fins", "more"):
         '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../">'
         f'<title>{STORE}</title></head><body><a href="../">{STORE}</a></body></html>\n')
 shutil.copy(os.path.join(SRC, "app.js"), os.path.join(OUT, "assets", "app.js"))
-for _f in ("brand-loop.mp4", "brand-loop.png", "splash-name.mp4", "splash-name.png", "splash.js"):
+for _f in ("brand-loop.mp4", "brand-loop.png", "splash-dive.mp4", "splash.js"):
     shutil.copy(os.path.join(SRC, _f), os.path.join(OUT, "assets", _f))
 shutil.copy(os.path.join(SRC, "bundles.js"), os.path.join(OUT, "assets", "bundles.js"))
 for b in BLIST:
