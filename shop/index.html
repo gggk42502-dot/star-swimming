@@ -15,7 +15,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f5f8fb;color:#14213d;min-height:100vh}
 header{background:#0b2545;color:#fff;border-radius:0 0 22px 22px;padding:22px 16px 26px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(11,37,69,.25)}
 header img{width:110px;height:auto}
-header video{width:240px;height:64px;display:block;pointer-events:none}
+header video{width:min(78vw,300px);height:auto;aspect-ratio:690/300;display:block;pointer-events:none;mix-blend-mode:lighten}
 header p{margin:0;font-size:14px;opacity:.85}
 main{max-width:720px;margin:0 auto;padding:22px 14px 40px;display:grid;gap:16px}
 h1{font-size:18px;margin:4px 4px 0;text-align:center}
@@ -33,7 +33,7 @@ footer{text-align:center;font-size:12px;color:#5b6b82;padding:0 16px 24px}
 </head><body>
 <header>
 <img src="../aqua/assets/logo-white.png" alt="">
-<video src="../aqua/assets/brand-loop.mp4?v=1" poster="../aqua/assets/brand-loop.png?v=1" autoplay loop muted playsinline preload="auto" aria-label="By Shawky"></video>
+<video src="../aqua/assets/brand-swim.mp4?v=1" poster="../aqua/assets/brand-swim.png?v=1" autoplay loop muted playsinline preload="auto" aria-label="By Shawky"></video>
 <p>أدوات سباحة بأسعار مخفضة</p>
 <button id="inst" type="button" hidden>ثبّت التطبيق على موبايلك</button>
 <p id="ios">عشان تثبّته على الآيفون: دوس على زرار المشاركة تحت، وبعدين «Add to Home Screen».</p>

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Builds the By Shawky AQUA store (static pages) from raw.txt."""
 import json, re, sys, os, html, math, shutil
-BRANDVID = ('<video src="assets/brand-loop.mp4?v=1" poster="assets/brand-loop.png?v=1" autoplay loop muted playsinline '
-            'preload="auto" width="150" height="40" aria-label="By Shawky" '
-            'style="display:block;width:150px;height:40px;object-fit:contain;pointer-events:none"></video>')
+BRANDVID = ('<video src="assets/brand-swim.mp4?v=1" poster="assets/brand-swim.png?v=1" autoplay loop muted playsinline '
+            'preload="auto" width="120" height="52" aria-label="By Shawky" '
+            'style="display:block;width:120px;height:52px;object-fit:contain;pointer-events:none;mix-blend-mode:lighten"></video>')
 from urllib.parse import quote
 
 SRC = os.path.dirname(os.path.abspath(__file__))
@@ -369,7 +369,7 @@ for old in ("boards-fins", "more"):
         '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../">'
         f'<title>{STORE}</title></head><body><a href="../">{STORE}</a></body></html>\n')
 shutil.copy(os.path.join(SRC, "app.js"), os.path.join(OUT, "assets", "app.js"))
-for _f in ("brand-loop.mp4", "brand-loop.png", "splash-dive.mp4", "splash.js"):
+for _f in ("brand-swim.mp4", "brand-swim.png", "splash-dive.mp4", "splash.js"):
     shutil.copy(os.path.join(SRC, _f), os.path.join(OUT, "assets", _f))
 shutil.copy(os.path.join(SRC, "bundles.js"), os.path.join(OUT, "assets", "bundles.js"))
 for b in BLIST:
