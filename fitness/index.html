@@ -60,11 +60,25 @@ canvas{display:block;width:100%;height:90px;background:#fff;touch-action:none;bo
 .save{position:fixed;inset:auto 0 0;background:#000;z-index:5;padding:9px 0}.save .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
 dialog{border:0;border-radius:10px;padding:20px;max-width:min(400px,calc(100vw - 32px));background:#fff;color:#111}dialog p{margin-bottom:16px}dialog::backdrop{background:#000b}
 #toast{position:fixed;bottom:80px;inset-inline:16px;margin:auto;width:fit-content;background:#fff;color:#111;padding:11px 16px;border-radius:6px;z-index:9}
+/* Masters Test */
+.lv{flex-wrap:wrap}
+.page h2.ar2{direction:rtl;text-align:right}.page h2.ar2::before{content:"❖"}
+.tt.rtl{direction:rtl}
+.tt th .ds{display:block;direction:rtl;font-weight:400;font-size:max(12px,2.4cqw);margin-top:3px}
+.tt td.x{color:#111;font:700 max(12px,2.4cqw)/1.35 Arimo,Arial,"Noto Sans Arabic",sans-serif;padding:5px 3px}
+.mt td:nth-child(6) button{color:#00a24a}
+.tt td button.cr,.mt td button.cr{color:#e00000}.tt td button.cy{color:#c99a00}.tt td button.cg{color:#00a24a}
+.mt td button.dot{font-size:26px}
+.mtip,.mbox{direction:rtl;background:#f4e9e7;color:#111;font-weight:700;font-size:max(14px,3.2cqw);line-height:1.6;padding:7px 10px;margin:6px 0 10px}
+.mtip p,.mbox p{margin:0 0 4px}.mbox ul{margin:0 0 4px;padding-inline-start:22px}.pen,.sub{color:var(--pen)}.sub{font-weight:400}
+.mbox textarea,.mbox input{display:block;width:100%;font:700 16px Arimo,Arial,"Noto Sans Arabic",sans-serif;color:var(--pen);border:0;border-bottom:1.5px dotted #777;background:#fff;padding:6px 8px;border-radius:0}.mbox textarea{min-height:96px;resize:vertical}
+.malert{direction:rtl;background:#d80000;color:#fff;font-weight:700;padding:10px 12px;margin:6px 0 10px;font-size:16px}.malert.y{background:var(--yel);color:#111}
+.src{direction:ltr;font-size:12px;color:#ddd;padding:4px 2px}
 @media(min-width:700px){.home{background-size:auto 100vh}}
 </style></head><body>
 <div id="note" class="note" role="status" hidden></div><main id="app"></main>
 <datalist id="yn"><option value="نعم"><option value="لا"></datalist>
 <dialog id="dlg"><p id="dmsg"></p><div class="row"><button id="dyes" class="p"></button><button id="dno">رجوع</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body></html>

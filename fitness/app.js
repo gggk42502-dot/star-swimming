@@ -92,6 +92,130 @@ function signature(){
   c.onpointerup=c.onpointercancel=()=>{if(on&&moved){S.sign=c.toDataURL('image/png');S.df=true}on=false};
 }
 
+/* ---------- Masters Test (Masters_Test.pptx): its own pages, the coach picks every rating by hand ---------- */
+// A row: k key (all start with m so nothing is shared with مبتدئ/متقدم), n name, d Arabic hint, c cells:
+// {p:label} one mark per row ('' = a box that takes a tick or R/L), {w:name} a free box, {x:text} plain text.
+const pk=l=>l.map(p=>({p})),bx=(...s)=>s.map(w=>({w})),nb=(...s)=>s.map(w=>({w,num:1})),MR=(k,n,d,c)=>({k,n,d,c});
+const MT=(h,heads,cw,rows,o={})=>({m:1,h,heads,cw,rows,...o});
+const MX=(html,rows=[])=>({m:1,html,rows});
+const MN=k=>({m:1,h:'COACH NOTES',notes:k,rows:[{k}]});
+const R4=['TEST','Poor','Good','Very Good','Excellent'],RL=['R','L'],PLF=['TEST','Pain','Limited','Full, no pain'];
+const box=(l,c='mbox')=>`<div class="${c}">${l.map(x=>`<p>${x}</p>`).join('')}</div>`;
+const ref=(h,heads,rows,ar)=>`<h2 class="${ar?'ar2':''}">${h}</h2><table class="tt mt"><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(x=>`<td class="x">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const ageOf=()=>{const b=digits(val('birth')),y=b.match(/(19|20)\d\d/);if(y)return new Date().getFullYear()-+y[0];const a=b.match(/^\s*(\d{1,2})\s*$/);return a?+a[1]:''};
+const SQ=['دكتور قالك إن عندك مشكلة في القلب أو ضغط عالي؟','بتحس بألم أو ضغط في صدرك، في الراحة أو مع المجهود؟','حصلك دوخة شديدة أو إغماء في آخر 12 شهر؟','عندك ضيق نفس مش طبيعي أو ضربات قلب مش منتظمة؟','في دكتور منعك من مجهود أو تمرين معين؟','عندك سكر أو ربو أو صرع أو أي مرض مزمن؟','بتاخد علاج بانتظام؟ (خصوصًا للضغط أو القلب)','عندك خشونة أو غضروف أو هشاشة عظام؟','عملت عملية في آخر 12 شهر؟','للسيدات: في حمل، أو ولادة في آخر 6 شهور؟'];
+const AGE_M=[['20-29','<22','22-28','29-35','≥36'],['30-39','<17','17-21','22-29','≥30'],['40-49','<13','13-16','17-24','≥25'],['50-59','<10','10-12','13-20','≥21'],['60-69','<8','8-10','11-17','≥18']];
+const AGE_W=[['20-29','<15','15-20','21-29','≥30'],['30-39','<13','13-19','20-26','≥27'],['40-49','<11','11-14','15-23','≥24'],['50-59','<7','7-10','11-20','≥21'],['60-69','<5','5-11','12-16','≥17']];
+const STEP_M=[['18-25','>105','90-105','79-89','<79'],['26-35','>107','90-107','81-89','<81'],['36-45','>112','97-112','83-96','<83'],['46-55','>116','98-116','87-97','<87'],['56-65','>112','98-112','86-97','<86'],['65+','>113','97-113','88-96','<88']];
+const STEP_W=[['18-25','>117','99-117','85-98','<85'],['26-35','>119','100-119','88-99','<88'],['36-45','>118','103-118','90-102','<90'],['46-55','>120','105-120','94-104','<94'],['56-65','>118','105-118','95-104','<95'],['65+','>122','103-122','90-102','<90']];
+const SGB=[['18-29','15-19','14-20','39-53','23-32','45'],['30-39','15-21','13-19','38-55','25-32','45'],['40-49','14-18','13-19','42-56','22-31','42'],['50-59','12-18','12-18','38-48','22-29','41'],['60-69','13-17','11-17','32-44','21-27','32'],['70-79','10-16','11-16','27-41','18-24','22']];
+const DOT=[{p:'●',cl:'cr dot'},{p:'●',cl:'cy dot'},{p:'●',cl:'cg dot'},{w:'N'}];
+LV.m={n:'Masters Test',titles:['SAFETY CHECK','UPPER BODY MOBILITY','LOWER BODY MOBILITY','FITNESS TEST','AGE STANDARDS','MASTERS REPORT'],pages:[
+ [MT('',['السؤال','نعم','لا','التفاصيل'],[50,12,12,26],SQ.map((q,i)=>MR('mS'+(i+1),`${i+1}. ${q}`,'',[{p:'نعم',cl:'cr'},{p:'لا'},{w:'d'}])),{rtl:1,foot:['نعم في أي سؤال من 1 لـ 5: مفيش تست غير بموافقة دكتور','نعم في أي سؤال من 6 لـ 10: الكابتن يراجع ويعدّل التست أو يطلب رأي دكتور'],alert:'mA1'}),
+  MT('قياسات قبل التست',['القياس','النتيجة','نكمل ولا نقف؟'],[32,30,38],[MR('mHr','النبض في الراحة','',[{w:'v',num:1},{x:'نكمل لو 99 أو أقل'}]),MR('mBp','ضغط الدم','',[{w:'v'},{x:'نكمل لو أقل من 160 على 90'}]),MR('mWh','الوزن / الطول','',[{w:'v'},{x:'للمتابعة'}]),MR('mWaist','محيط الوسط','',[{w:'v',num:1},{x:'للمتابعة'}])],{rtl:1,ar:1,foot:['أعلى من الحد: يرتاح 5 دقايق ونقيس تاني. لسه عالي؟ مفيش تست ويراجع دكتور'],alert:'mA2'}),
+  MX(`<h2 class="ar2">نوقف التست فورًا لو حصل</h2><div class="mbox"><ul><li>ألم أو ضغط في الصدر</li><li>دوخة أو زغللة أو غثيان</li><li>ضيق نفس شديد أو ضربات قلب غريبة</li><li>ألم في مفصل من 4 من 10 أو أكتر</li></ul><p class="r">ألم صدر مش بيروح أو إغماء: كلم الإسعاف 123</p></div>`),
+  MX(()=>`<h2 class="ar2">إقرار</h2><div class="mbox"><p>المعلومات اللي كتبتها صحيحة، وهبلغ الكابتن بأي تغيير في صحتي</p><p>الاسم: <span class="pen">${esc(val('name'))}</span></p><p>التاريخ:</p><input id="t-mDecl_date" data-w="mDecl_date" autocomplete="off" aria-label="تاريخ الإقرار" value="${esc(S.t.mDecl_date)}"><p style="margin-top:8px">التوقيع:</p><canvas id="sig" aria-label="مكان التوقيع"></canvas><button class="clr" data-a="clear">امسح</button></div>`,[{k:'mDecl'}])],
+ [MX(box(['إحماء 5 دقايق الأول. رقم لليمين (R) ورقم للشمال (L)، ولو في ألم اكتب P'],'mtip')),
+  MT('SHOULDER MOBILITY',[...R4,...RL],[30,11,11,11,11,13,13],[
+   MR('mElev','SHOULDER ELEVATION','رفع الدراع لفوق (النسبة %)',[...pk(['<70','70-79','80-89','90-100']),...bx(...RL)]),
+   MR('mApley','APLEY SCRATCH TEST','المسافة بين الإيدين ورا الضهر (سم)',[...pk(['>10','6-10','≤5','Overlap']),...bx(...RL)]),
+   MR('mIr','INTERNAL ROTATION (IR)','الدراع مفتوح 90 درجة',[...pk(['<55°','55-64°','65-69°','≥70°']),...bx(...RL)]),
+   MR('mEr','EXTERNAL ROTATION (ER)','الدراع مفتوح 90 درجة',[...pk(['<70°','70-79°','80-89°','≥90°']),...bx(...RL)])]),
+  MT('STREAMLINE &amp; SPINE',[...PLF,'NOTES'],[30,14,14,14,28],[
+   MR('mWall','WALL STREAMLINE','الضهر على الحيطة والإيدين ستريم لاين',[...pk(['','','']),...bx('N')]),
+   MR('mCobra','COBRA STRETCH','فرد الضهر من على البطن',[...pk(['','','']),...bx('N')])]),
+  MT('ROTATION &amp; NECK',[...PLF,...RL],[30,13,13,14,15,15],[
+   MR('mTsp','T-SPINE ROTATION','لف الصدر من القعدة والحوض ثابت',[...pk(['','','']),...bx(...RL)]),
+   MR('mNeckR','NECK ROTATION','لف الرقبة، مهم للنفس على الجنبين',[...pk(['','','']),...bx(...RL)]),
+   MR('mNeckL','LATERAL NECK STRETCH','ميل الرقبة ناحية الكتف',[...pk(['','','']),...bx(...RL)])]),
+  {...MN('mUpN'),tips:['في Limited و Pain: علّم على الخانة واكتب R أو L','فرق واضح بين اليمين والشمال أهم من الرقم نفسه، سجله في الملاحظات']}],
+ [MX(box(['نفس الطريقة: رقم لكل رجل، ولو في ألم اكتب P جنب الرقم'],'mtip')),
+  MT('HIP MOBILITY',[...R4,...RL],[30,11,11,11,11,13,13],[
+   MR('mHir','INTERNAL ROTATION','لف الفخد لجوه',[...pk(['<30°','30-34°','35-39°','≥40°']),...bx(...RL)]),
+   MR('mHer','EXTERNAL ROTATION','لف الفخد لبره',[...pk(['<40°','40-44°','45-49°','≥50°']),...bx(...RL)])]),
+  MT('',[...PLF,...RL],[30,13,13,14,15,15],[MR('mThomas','THOMAS TEST','مرونة الحوض من قدام والفخد',[...pk(['','','']),...bx(...RL)])]),
+  MT('HAMSTRINGS MOBILITY',[...R4,...RL],[30,11,11,11,11,13,13],[
+   MR('mSlr','STRAIGHT LEG RAISE','رفع الرجل مفرودة من على الضهر',[...pk(['<60°','60-69°','70-79°','≥80°']),...bx(...RL)]),
+   MR('mSit','SIT AND REACH','سم بعد أطراف الصوابع (رقم واحد)',[...pk(['<0','0-2','3-4','≥5']),{w:'v'},{x:'—'}])]),
+  MT('ANKLE FLEXIBILITY',[...R4,...RL],[30,11,11,11,11,13,13],[
+   MR('mAnk','ANKLE DORSIFLEXION','الركبة لقدام والكعب على الأرض',[...pk(['<25°','25-29°','30-34°','≥35°']),...bx(...RL)]),
+   MR('mAnkF','SEATED ANKLE FLEXION','فرد المشط، مهم لضربات الرجلين',[...pk(['<45°','45-49°','50-69°','≥70°']),...bx(...RL)])]),
+  MT('MOVEMENT QUALITY',[...PLF,'NOTES'],[30,14,14,14,28],[
+   MR('mSquat','BODYWEIGHT SQUAT × 5','الكعب على الأرض والضهر مفرود',[...pk(['','','']),...bx('N')]),
+   MR('mHinge','HIP HINGE × 5','الحركة من الحوض، قبل أي ديدليفت',[...pk(['','','']),...bx('N')])]),
+  MN('mLoN')],
+ [MX(box(['بالترتيب ده، وراحة 2 لـ 3 دقايق بين التستات. التقييم من جدول السن'],'mtip')),
+  MT('POWER TEST &nbsp;(OPTIONAL)',['TEST','TRY 1','TRY 2','TRY 3','BEST'],[36,16,16,16,16],[
+   MR('mCmj','COUNTERMOVEMENT JUMP','سم. بس لو مفيش ألم والسكوات سليم',nb('1','2','3','B')),
+   MR('mMed','MED BALL CHEST THROW','متر، من القعدة وبنفس وزن الكورة',nb('1','2','3','B'))]),
+  MT('BALANCE &amp; STABILITY',['TEST',...RL,'RATING'],[40,18,18,24],[
+   MR('mOne','SINGLE LEG STAND','ثانية، العين مفتوحة، أقصى حاجة 45',[...nb(...RL),{w:'G'}]),
+   MR('mGrip','GRIP STRENGTH','كجم، لو جهاز القبضة موجود',[...nb(...RL),{w:'G'}]),
+   MR('mSer','SIDE-LYING ER','عدات بدمبل خفيف (اكتب الوزن)',[...bx(...RL),{w:'G'}]),
+   MR('mSide','SIDE PLANK','ثانية، أقصى حاجة 60',[...nb(...RL),{w:'G'}])]),
+  MT('STRENGTH TEST &nbsp;(5 REPS)',['TEST','WEIGHT','REPS','RPE'],[40,20,20,20],[
+   MR('mDead','TRAP BAR DEADLIFT','نزوّد الوزن بالتدريج',nb('W','R','E')),
+   MR('mBench','DUMBBELL BENCH PRESS','أهدى على الكتف من البار',nb('W','R','E')),
+   MR('mLat','LAT PULLDOWN','بديل العقلة بوزن',nb('W','R','E'))],{foot:['نقف عند RPE 7، يعني فاضله 3 عدات. مفيش أقصى وزن (1RM) في أول تست']}),
+  MT('ENDURANCE TEST',['TEST','RESULT','RATING'],[44,28,28],[
+   MR('mSts','30 SEC SIT TO STAND','من كرسي 45 سم والإيدين على الصدر',[{w:'v',num:1},{w:'G'}]),
+   MR('mPush','PUSH-UP','لحد ما التكنيك يقع. السيدات على الركبة',[{w:'v',num:1},{w:'G'}]),
+   MR('mPlank','PLANK HOLD','ثانية، أقصى حاجة 120',[{w:'v',num:1},{x:'للمقارنة بنفسه'}]),
+   MR('mStep','3 MIN STEP TEST','ستيب 30 سم، 96 دقة، ونعد النبض دقيقة',[{w:'v',num:1},{w:'G'}])])],
+ [MX(ref('PUSH-UP &nbsp;(REPS) · MEN',['AGE','Poor','Good','Very Good','Excellent'],AGE_M)+ref('PUSH-UP &nbsp;(REPS) · WOMEN',['AGE','Poor','Good','Very Good','Excellent'],AGE_W)+
+   ref('3 MIN STEP TEST · MEN',['AGE','Poor','Average','Good','Excellent'],STEP_M)+ref('3 MIN STEP TEST · WOMEN',['AGE','Poor','Average','Good','Excellent'],STEP_W)+
+   box(['النبض في الدقيقة'],'mtip')+
+   ref('STAND, GRIP &amp; BALANCE',['AGE','Sit to stand<br>MEN','Sit to stand<br>WOMEN','Grip (kg)<br>MEN','Grip (kg)<br>WOMEN','One leg (sec)<br>ALL'],SGB)+
+   box(['أقل من الرينج = Poor، جوه الرينج = Good، أعلى منه = Excellent','رقم One leg هو متوسط السن مش حد نجاح أو رسوب','لو بياخد علاج للضغط أو القلب، منعتمدش على نبض الستيب تست','ألم في الركبة أو مشكلة في التوازن؟ بلاش الستيب تست'])+
+   `<p class="src">Sources: Push-up: CSEP-PATH 2019. Step test: topendsports.com (YMCA-style, 30 cm step).<br>Sit to stand and grip: PMC9005054 (middle 50% of adults). One leg: Springer 2007, best of 3.</p>`)],
+ [MX(()=>{const t=tests.find(z=>z.id===S.tid);return `<div class="mbox"><p>الاسم: <span class="pen">${esc(val('name'))}</span></p><p>السن: <span class="pen">${esc(ageOf())}</span></p><p>تاريخ التست: <span class="pen">${esc(fmt(t?.date||today()))}</span></p></div>`}),
+  MT('RESULTS',['AREA','RED','YELLOW','GREEN','NOTES'],[30,12,12,12,34],[
+   MR('mRup','UPPER BODY MOBILITY','',DOT),MR('mRlo','LOWER BODY MOBILITY','',DOT),MR('mRbal','BALANCE &amp; STABILITY','',DOT),
+   MR('mRstr','STRENGTH','',DOT),MR('mRend','ENDURANCE','',DOT),MR('mRstep','STEP TEST (CARDIO)','',DOT)],
+   {foot:['أحمر = Poor أو أي ألم | أصفر = Good أو Average | أخضر = Very Good أو Excellent','القوة ملهاش جدول سن: أحمر لو في ألم أو تكنيك غلط، والباقي بتقدير الكابتن']}),
+  MX(`<h2 class="ar2">هيبدأ منين؟</h2><table class="tt mt rtl"><thead><tr><th>المرحلة</th><th>إمتى؟</th><th>الشغل</th></tr></thead><tbody><tr><th>تأسيس</th><td class="x">في ألم<br>أو منطقتين أحمر أو أكتر</td><td class="x">موبيليتي وثبات كتف وتكنيك<br>بأوزان خفيفة</td></tr><tr><th>بناء</th><td class="x">منطقة واحدة أحمر بالكتير<br>ومفيش ألم</td><td class="x">قوة أساسية وتحمل<br>مع شغل على المنطقة الضعيفة</td></tr><tr><th>أداء</th><td class="x">مفيش أحمر<br>وأغلب المناطق أخضر</td><td class="x">قوة وباور<br>حسب التخصص والبطولة</td></tr></tbody></table>`),
+  MT('',['هيبدأ من','تأسيس','بناء','أداء'],[28,24,24,24],[MR('mPh','المرحلة','',pk(['تأسيس','بناء','أداء']))],{rtl:1}),
+  MT('أهم 3 حاجات نشتغل عليها',['#','الهدف','الرقم اللي عايزين نوصله'],[10,50,40],[1,2,3].map(i=>MR('mG'+i,String(i),'',bx('g','n'))),{rtl:1,ar:1}),
+  MT('إعادة التست',['',''],[50,50],[MR('mRe','معاد إعادة التست (بعد 8 لـ 12 أسبوع):','',bx('d')),MR('mRw','عدد التمرينات في الأسبوع:','',nb('v')),MR('mRc','توقيع الكابتن:','',bx('v')),MR('mRs','توقيع السباح:','',bx('v'))],{rtl:1,ar:1,nohead:1})]]};
+function mtable(t){
+  if(t.html)return typeof t.html==='function'?t.html():t.html;
+  const h=t.h?`<h2 class="${t.ar?'ar2':''}">${t.h}</h2>`:'';
+  if(t.notes)return `${h}<div class="mbox">${(t.tips||[]).map(x=>`<p>${x}</p>`).join('')}<textarea id="t-${t.notes}" data-w="${t.notes}_x" aria-label="COACH NOTES">${esc(S.t[t.notes+'_x'])}</textarea></div>`;
+  const cell=(r,c,j,i)=>{const lab=esc(plain(r.n)+' '+plain(t.heads[j+1]||''));
+    if('x' in c)return `<td class="x">${c.x}</td>`;
+    if('w' in c){const k=r.k+'_'+c.w;return `<td><input id="t-${k}" data-w="${k}" autocomplete="off" ${c.num?'inputmode="decimal"':''} aria-label="${lab}" value="${esc(S.t[k])}"></td>`}
+    const v=S.t[r.k],on=v?.c===i;
+    if(c.p==='')return `<td class="${on?'on':''}"><input id="t-${r.k}-${i}" data-r="${r.k}" data-i="${i}" autocomplete="off" aria-label="${lab}" value="${on?esc(v.x):''}"></td>`;
+    return `<td class="${on?'on':''}"><button data-a="mark" data-r="${r.k}" data-i="${i}" aria-pressed="${on}" class="${c.cl||''}" aria-label="${lab} ${esc(c.p)}">${esc(c.p)}</button></td>`};
+  const row=r=>{let i=0;return `<tr><th>${r.n}${r.d?`<span class="ds">${r.d}</span>`:''}</th>${r.c.map((c,j)=>cell(r,c,j,'p' in c?i++:-1)).join('')}</tr>`};
+  return `${h}<table class="tt mt ${t.rtl?'rtl':''}"><colgroup>${t.cw.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>${t.nohead?'':`<thead><tr>${t.heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`}<tbody>${t.rows.map(row).join('')}</tbody></table>${t.foot?box(t.foot):''}${t.alert?`<p class="malert" id="${t.alert}" hidden></p>`:''}`;
+}
+// The safety rules from the form, shown as soon as the answers or the measures call for them.
+function alerts(){const a=$('mA1'),b=$('mA2');if(!a||!b)return;
+  const y=i=>S.t['mS'+i]?.c===0,hi=[1,2,3,4,5].some(y),mid=[6,7,8,9,10].some(y);
+  a.hidden=!(hi||mid);a.className='malert'+(hi?'':' y');a.textContent=hi?'⚠️ نعم في سؤال من 1 لـ 5: مفيش تست غير بموافقة دكتور':'⚠️ نعم في سؤال من 6 لـ 10: الكابتن يراجع ويعدّل التست أو يطلب رأي دكتور';
+  const hr=parseFloat(digits(S.t.mHr_v)),bp=digits(S.t.mBp_v).match(/(\d{2,3})\D+(\d{2,3})/),up=hr>99||!!bp&&(+bp[1]>=160||+bp[2]>=90);
+  b.hidden=!up;b.textContent='⚠️ أعلى من الحد: يرتاح 5 دقايق ونقيس تاني. لسه عالي؟ مفيش تست ويراجع دكتور'}
+function page1m(){
+  const REG=[['sh','الكتف'],['nk','الرقبة'],['bk','الضهر'],['hp','الحوض'],['kn','الركبة'],['an','الكاحل']],TEL='inputmode="tel" dir="ltr" style="text-align:right"';
+  return page(1,'(أحضر يا ماسترز)',`<table class="q"><colgroup><col style="width:50%"><col></colgroup>
+  <tr class="o"><td><u>الاسم بالكامل:</u>${inp('name','الاسم بالكامل')}<u>رقم الموبايل (واتساب):</u>${inp('phone','رقم الموبايل واتساب',TEL)}</td>
+  <td><u>تاريخ الميلاد / السن:</u>${inp('birth','تاريخ الميلاد أو السن')}<u>النوع:</u><div class="opts">(${['ذكر','أنثى'].map(o=>opt('gender',o)).join(' – ')})</div>${inp('gender','النوع')}</td></tr>
+  <tr class="d"><td>شغلك إيه؟${inp('job','شغلك إيه؟')}</td><td>وبتقعد كام ساعة في اليوم؟${inp('sitHours','بتقعد كام ساعة في اليوم؟','inputmode="decimal"')}</td></tr>
+  <tr><td>رقم حد نكلمه في الطوارئ:${inp('emerPhone','رقم حد نكلمه في الطوارئ',TEL)}</td><td>الاسم وصلة القرابة${inp('emerName','اسم حد الطوارئ وصلة القرابة')}</td></tr>
+  <tr class="d"><td>بتعوم من إمتى؟${inp('since','بتعوم من إمتى؟')}</td><td>ولو كنت بطّلت، رجعت من إمتى؟${inp('backSince','ولو كنت بطّلت، رجعت من إمتى؟')}</td></tr>
+  <tr><td>بتعوم كام مرة في الأسبوع؟${inp('perWeek','بتعوم كام مرة في الأسبوع؟','inputmode="decimal"')}</td><td>واسم كابتن السباحة ورقمه${inp('coach','اسم كابتن السباحة ورقمه')}</td></tr>
+  <tr class="d"><td>تخصصك ومسافاتك:${inp('spec','تخصصك')}<div class="opts">(${['50','100','200','400','800','مياه مفتوحة'].map(o=>opt('dist',o,1)).join(' / ')})</div>${inp('dist','مسافاتك')}</td><td>أفضل أرقامك الحالية: <span class="sub">المسافة والزمن</span>${inp('best','أفضل أرقامك الحالية')}</td></tr>
+  <tr><td>لعبت فتنس قبل كده؟${inp('fit','لعبت فتنس قبل كده؟',YN)}</td><td>آخر مرة كانت إمتى؟${inp('fitLast','آخر مرة كانت إمتى؟')}</td></tr>
+  <tr class="d"><td>البطولة الجاية وتاريخها:${inp('champ','البطولة الجاية وتاريخها')}</td><td>هدفك إيه؟<div class="opts">(${['أرقام وبطولات','لياقة وصحة','رجوع من إصابة'].map(o=>opt('goal',o,1)).join(' – ')})</div>${inp('goal','هدفك إيه؟')}</td></tr>
+  <tr><td colspan="2">عرفتنا عن طريق مين؟ <span class="opts">(${['سباح','سوشيال ميديا','النادي'].map(o=>opt('source',o)).join(' – ')})</span>${inp('source','عرفتنا عن طريق مين؟')}</td></tr></table>
+  <h2 class="ar2">الإصابات والألم</h2>
+  <table class="tt mt rtl"><colgroup><col style="width:17%"><col style="width:35%"><col style="width:18%"><col></colgroup><thead><tr><th>المنطقة</th><th>إصابة أو عملية قبل كده؟ (نوعها وتاريخها)</th><th>ألم دلوقتي من 0 لـ 10</th><th>بيظهر إمتى؟</th></tr></thead><tbody>
+  ${REG.map(([k,n])=>`<tr><th>${n}</th>${[['o','إصابة أو عملية',''],['p','الألم من 0 لـ 10','inputmode="numeric"'],['w','بيظهر إمتى','']].map(([s,l,o])=>`<td><input id="f-inj_${k}_${s}" data-f="inj_${k}_${s}" autocomplete="off" aria-label="${n} ${l}" value="${esc(val('inj_'+k+'_'+s))}" ${o}></td>`).join('')}</tr>`).join('')}</tbody></table>
+  ${box(['بيظهر إمتى: أثناء السباحة – بعد السباحة – أثناء الفتنس – في الحياة اليومية'],'mtip')}`,'p1');
+}
+const tl=v=>v==='m'?LV.m.n:'اختبار '+LV[v].n;
+
 /* ---------- state ---------- */
 let S={view:'list'},db=null,roster=[],people=[],tests=[],got={sheet:0,s:0,t:0},busy=false,q='',branch='',asking=null,sheetMsg='',dbMsg='';
 const who=id=>all().find(p=>p.ids.includes(id));
@@ -124,18 +248,18 @@ function rows(){
   if(!A2.length)return `<p class="mut">${got.sheet?'مفيش سباحين.':'بيحمّل السباحين من الشيت…'}</p>`;
   const m=A2.filter(p=>(!branch||p.branch===branch)&&(!f||[nameOf(p),p.code,p.f.phone,docOf(p)?.f?.phone].some(x=>digits(x).toLowerCase().includes(f)))).sort((a,b)=>b.n-a.n);
   return `<p class="mut">عدد السباحين: ${m.length}</p>`+m.map(p=>{const l=testsOf(p)[0];return `<button class="card" data-a="open" data-id="${esc(p.ids[0])}"><span><b>${esc(nameOf(p))}</b><span class="mut">${[p.code&&'كود '+p.code,p.branch,docOf(p)?.f?.birth||p.f.birth].filter(Boolean).map(esc).join('، ')}</span></span>${l?`<span class="ok">${LV[lvOf(l)].n} ${fmt(l.date)}</span>`:''}</button>`}).join('')}
-const picker=()=>`<div class="lv" role="group" aria-label="نوع الاختبار">${['b','a'].map(k=>`<button data-a="lv" data-v="${k}" class="${S.lv===k?'p':''}" aria-pressed="${S.lv===k}">${LV[k].n}</button>`).join('')}</div>`;
+const picker=()=>`<div class="lv" role="group" aria-label="نوع الاختبار">${['b','a','m'].map(k=>`<button data-a="lv" data-v="${k}" class="${S.lv===k?'p':''}" aria-pressed="${S.lv===k}">${LV[k].n}</button>`).join('')}</div>`;
 function form(){
   const p=who(S.id),ts=p?testsOf(p):[];
-  return `<div class="bar" aria-label="الصفحات"><button data-a="back">السباحين</button>${(S.lv?[1,2,3,4]:[1]).map(n=>`<button data-a="jump" data-n="${n}">صفحة ${n}</button>`).join('')}</div>
+  return `<div class="bar" aria-label="الصفحات"><button data-a="back">السباحين</button>${(S.lv?[1,...LV[S.lv].pages.map((_,i)=>i+2)]:[1]).map(n=>`<button data-a="jump" data-n="${n}">صفحة ${n}</button>`).join('')}</div>
   <div class="wrap"><div class="who"><h2>${esc(val('name')||'سباح جديد')}</h2><p class="mut">${[p?.code&&'كود '+p.code,p?.branch].filter(Boolean).map(esc).join('، ')}</p>
-  ${ts.length?`<div class="row" style="margin-top:8px"><select id="pick" aria-label="تاريخ الاختبار"><option value="" ${S.tid?'':'selected'}>اختبار جديد</option>${ts.map(t=>`<option value="${esc(t.id)}" ${t.id===S.tid?'selected':''}>اختبار ${LV[lvOf(t)].n} ${fmt(t.date)}</option>`).join('')}</select>${S.tid?'<button data-a="delTest">امسح الاختبار ده</button>':''}</div>`:''}${S.tid?'':`<p style="margin:12px 0 6px;font-weight:700">نوع الاختبار</p>${picker()}`}</div>
-  ${page1()}${S.lv?LV[S.lv].pages.map((ts,i)=>page(i+2,i<2?'(FLEXIBILITY TEST)':'FITNESS TEST',ts.map(table).join(''))).join(''):`<div class="who"><p style="margin-bottom:8px;font-weight:700">اختار نوع الاختبار عشان الصفحات تظهر</p>${picker()}</div>`}
+  ${ts.length?`<div class="row" style="margin-top:8px"><select id="pick" aria-label="تاريخ الاختبار"><option value="" ${S.tid?'':'selected'}>اختبار جديد</option>${ts.map(t=>`<option value="${esc(t.id)}" ${t.id===S.tid?'selected':''}>${tl(lvOf(t))} ${fmt(t.date)}</option>`).join('')}</select>${S.tid?'<button data-a="delTest">امسح الاختبار ده</button>':''}</div>`:''}${S.tid?'':`<p style="margin:12px 0 6px;font-weight:700">نوع الاختبار</p>${picker()}`}</div>
+  ${S.lv==='m'?page1m():page1()}${S.lv?LV[S.lv].pages.map((ts,i)=>page(i+2,LV[S.lv].titles?.[i]||(i<2?'(FLEXIBILITY TEST)':'FITNESS TEST'),ts.map(t=>t.m?mtable(t):table(t)).join(''))).join(''):`<div class="who"><p style="margin-bottom:8px;font-weight:700">اختار نوع الاختبار عشان الصفحات تظهر</p>${picker()}</div>`}
   ${p?.own?'<p class="pad" style="padding-bottom:14px"><button data-a="delSwim">امسح السباح</button></p>':''}<div style="height:76px"></div></div>
-  <div class="save"><div class="wrap pad"><span class="mut">${S.tid?`اختبار ${LV[S.lv].n} ${fmt(tests.find(t=>t.id===S.tid)?.date)}`:'اختبار جديد'+(S.lv?' '+LV[S.lv].n:'')}</span><button class="p" data-a="save">احفظ</button></div></div>`}
+  <div class="save"><div class="wrap pad"><span class="mut">${S.tid?`${tl(S.lv)} ${fmt(tests.find(t=>t.id===S.tid)?.date)}`:'اختبار جديد'+(S.lv?' '+LV[S.lv].n:'')}</span><button class="p" data-a="save">احفظ</button></div></div>`}
 // أول مرة بس: اللينك اللي فيه #setup=... بيخلّيه يختار الرقم السري. بعد كده بيكتب الرقم مرة واحدة على كل موبايل.
 const loginView=()=>`<div class="home"><form class="wrap pad"><h1>(أحضر يا سباح)</h1>${S.setup?'<p style="margin-bottom:12px">اختار رقم سري للاختبار، 6 أرقام أو أكتر. مش لازم يبقى نفس رقم صفحة الحضور.</p>':''}<label for="pin">${S.setup?'الرقم السري الجديد':'الرقم السري بتاع الاختبار'}</label><input id="pin" type="password" inputmode="numeric" autocomplete="${S.setup?'new':'current'}-password">${S.setup?'<label for="pin2">اكتبه تاني</label><input id="pin2" type="password" inputmode="numeric" autocomplete="new-password">':''}<button class="p" style="width:100%;margin-top:12px">${S.setup?'احفظ الرقم وافتح':'افتح'}</button><p role="alert" class="err">${esc(S.msg)}</p></form><img src="logo.png" alt="Abdalla Gaber Fitness Coach"></div>`;
-function render(){$('app').innerHTML=S.view==='login'?loginView():S.view==='form'?form():list();if(S.view==='form')signature()}
+function render(){$('app').innerHTML=S.view==='login'?loginView():S.view==='form'?form():list();if(S.view==='form'){signature();alerts()}}
 // New data must never redraw a form that is open.
 function refresh(){note();if(S.view!=='list')return;if(document.activeElement===$('q')&&$('rows'))$('rows').innerHTML=rows();else{const y=$('rows')?.scrollTop||0;render();if($('rows'))$('rows').scrollTop=y}}
 function open(id,tid){
@@ -159,12 +283,12 @@ const A={
  open(b){dd=false;q='';open(b.dataset.id)},
  new(){dd=false;go({view:'form',id:'',tid:'',base:{},f:{},sign:'',lv:'',t:{},df:false,dt:false})},
  async lv(b){const v=b.dataset.v;if(v===S.lv)return;const lost=Object.keys(S.t).filter(k=>!inLevel(v,k));
-  if(lost.length&&!await ask(`فيه نتايج مش موجودة في اختبار ال${LV[v].n} وهتتمسح. تكمّل؟`,'كمّل'))return;
+  if(lost.length&&!await ask(`فيه نتايج مش موجودة في ${v==='m'?LV.m.n:'اختبار ال'+LV[v].n} وهتتمسح. تكمّل؟`,'كمّل'))return;
   lost.forEach(k=>delete S.t[k]);S.lv=v;if(S.dt)keep();const y=scrollY;render();scrollTo(0,y)},
  async back(){if(await leave()){drop();go({view:'list'})}},
  jump(b){$('page-'+b.dataset.n).scrollIntoView()},
  clear(){S.sign='';S.df=true;signature()},
- mark(b){const r=b.dataset.r,i=+b.dataset.i;if(S.t[r]?.c===i){delete S.t[r];mark(r,-1)}else{S.t[r]={c:i,x:''};mark(r,i)}S.dt=true;keep()},
+ mark(b){const r=b.dataset.r,i=+b.dataset.i;if(S.t[r]?.c===i){delete S.t[r];mark(r,-1)}else{S.t[r]={c:i,x:''};mark(r,i)}S.dt=true;keep();alerts()},
  opt(b){const k=b.dataset.k,v=b.dataset.v;let p=parts(k);p=p.includes(v)?p.filter(x=>x!==v):b.dataset.m?[...p,v]:[v];$('f-'+k).value=S.f[k]=p.join('، ');S.df=true;opts(k)},
  async save(){
   if(!val('name').trim()){toast('اكتب اسم السباح');$('f-name').focus();return}
@@ -190,7 +314,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.tagName!=='INPUT'|
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(t.id==='q'){q=t.value;$('rows').innerHTML=rows();return}
   if(d.f){S.f[d.f]=t.value;S.df=true;opts(d.f);return}
-  if(d.w){if(t.value.trim())S.t[d.w]=t.value;else delete S.t[d.w];S.dt=true;keep();return}
+  if(d.w){if(t.value.trim())S.t[d.w]=t.value;else delete S.t[d.w];S.dt=true;keep();alerts();return}
   if(d.r){if(t.value.length>1&&t.value.includes('✓'))t.value=t.value.replace(/✓/g,'');if(t.value.trim())S.t[d.r]={c:+d.i,x:t.value};else delete S.t[d.r];t.parentNode.className=t.value.trim()?'on':'';S.dt=true;keep()}
 });
 document.addEventListener('change',async e=>{const t=e.target;
