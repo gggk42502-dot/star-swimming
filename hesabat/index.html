@@ -278,9 +278,12 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
     $('addBtn').hidden = !LIVE;
     $('offline').hidden = LIVE;
   }
-  function apply(res) {
+  var LAST = '';
+  function apply(res, quiet) {
     if (!res || !res.ok) throw res || new Error('');
-    ROWS = res.rows || []; LIVE = true; render();
+    var snap = JSON.stringify(res.rows || []);
+    if (quiet && LIVE && snap === LAST) return;
+    LAST = snap; ROWS = res.rows || []; LIVE = true; render();
   }
   function busy(on) { $('app').classList.toggle('busy', !!on); }
   function send(body, okMsg) {
@@ -289,7 +292,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
       .catch(function (e) { toast(errText(e), true); refresh(); return false; })
       .then(function (r) { busy(false); return r; });
   }
-  function refresh() { if (!PIN) return; api({ action: 'list' }).then(apply).catch(function () {}); }
+  function refresh() { if (!PIN) return; api({ action: 'list' }).then(function (r) { apply(r, true); }).catch(function () {}); }
   function ref(c) { return { row: c.row, expectName: c.name, expectPhone: c.phone }; }
 
   $('list').addEventListener('click', function (e) {
@@ -374,7 +377,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
     if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del');
   });
   $('lockBtn').addEventListener('click', function () {
-    PIN = null; ROWS = []; LIVE = false; $('list').innerHTML = '';
+    PIN = null; ROWS = []; LIVE = false; LAST = ''; $('list').innerHTML = '';
     $('app').hidden = true; $('lockBtn').hidden = true; $('lock').hidden = false; closeEdit();
   });
   var hiddenAt = 0;
