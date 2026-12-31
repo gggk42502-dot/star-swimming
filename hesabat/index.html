@@ -73,7 +73,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
 .day{flex:none;padding:4px 10px;border-radius:999px;background:var(--gold-bg);color:var(--gold-d);font-size:13px;font-weight:700}
 .edit{flex:none;width:38px;height:38px;border-radius:12px;border:0;background:var(--tile);display:grid;place-items:center}
 .edit svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nums{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px;margin-top:12px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
 .nums div{background:var(--tile);border-radius:12px;padding:7px 8px;text-align:center}
 .nums small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
 .nums b{display:block;font-size:16.5px;font-family:"Alexandria","IBM Plex Sans Arabic",Tahoma,sans-serif;font-weight:600}
@@ -93,6 +93,9 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
 .b-done.on{background:var(--ok-bg);color:var(--ok);border:1.5px solid #BFE3CC}
 
 .add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;min-height:50px;border:1.5px dashed var(--gold-d);border-radius:16px;background:transparent;color:var(--gold-d);font-weight:700;font-size:15.5px}
+.note{background:#FFF6E0;border:1.5px solid #F1D48A;color:#7A5A00;border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px}
+.busy{opacity:.55;pointer-events:none}
+.adv b{color:var(--bad)}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:18px;line-height:1.7}
 
 /* شيت التعديل */
@@ -151,78 +154,92 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
       <div><small>اتدفع</small><b id="sPaid">0</b></div>
       <div><small>فاضل</small><b id="sLeft">0</b></div>
     </div>
+    <div class="note" id="offline" hidden>مفيش اتصال بالشيت دلوقتي، ودي آخر نسخة محفوظة. التعديل والـ done مش هيتحفظوا غير لما النت يرجع.</div>
     <div class="sec">المدربين</div>
     <div class="list" id="list"></div>
-    <p class="foot">دوس على اسم الكابتن يفتح الواتساب معاه.<br>زرار done ✅ بيتشال لوحده في المرتب الجاي.<br>البيانات بتتعدل من تاب «حسابات المدربين» في سيستم الفروع.</p>
+    <button class="add" id="addBtn" type="button">+ إضافة كابتن</button>
+    <p class="foot">دوس على اسم الكابتن يفتح الواتساب معاه.<br>زرار القلم ✏️ بيعدّل أي حاجة، والتعديل بيتحفظ في الشيت على طول.<br>زرار done ✅ بيتشال لوحده في المرتب الجاي.</p>
   </section>
 </main>
 
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="eT">
+  <form class="box" id="form" autocomplete="off">
+    <h2 id="eT">تعديل بيانات الكابتن</h2>
+    <label class="f"><span>الاسم</span><span class="pre"><em>ك/</em><input id="fName" required></span></label>
+    <label class="f"><span>رقم الواتساب</span><input id="fPhone" class="ltr" inputmode="tel" placeholder="01xxxxxxxxx"></label>
+    <label class="f"><span>المرتب (جنيه)</span><input id="fSalary" class="ltr" inputmode="numeric" placeholder="0"></label>
+    <label class="f"><span>نجم الشهر (جنيه)</span><input id="fStar" class="ltr" inputmode="numeric" placeholder="0"></label>
+    <label class="f"><span>السلف (جنيه، بتتخصم من الإجمالي)</span><input id="fAdv" class="ltr" inputmode="numeric" placeholder="0"></label>
+    <label class="f"><span>يوم القبض في الشهر</span><select id="fDay"></select></label>
+    <label class="f"><span>لينك إنستاباي</span><input id="fInsta" class="ltr" inputmode="url" placeholder="https://ipn.eg/S/..."></label>
+    <div class="serr" id="serr" role="alert"></div>
+    <div class="sbtns"><button class="s-save" type="submit" id="sSave">حفظ</button><button class="s-no" type="button" id="sNo">إلغاء</button></div>
+    <button class="s-del" type="button" id="sDel">حذف الكابتن</button>
+  </form>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="data.js"></script>
 <script>
 (function () {
   'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbxh5bl-dJnfzPRA1G6wQObth_j1NG9_TxsOdmTHfjyQFPkaWgPFzZpdGmdMAMYSCnZR/exec';
   var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  var LS = 'hesabat-local-v1';
   var enc = new TextEncoder(), dec = new TextDecoder();
-  var REPO = null, LOCAL = null, LKEY = null, LSALT = null;
+  var PIN = null, ROWS = [], LIVE = false, editing = null;
   var $ = function (id) { return document.getElementById(id); };
 
-  // ---------- تشفير ----------
+  // ---------- الاتصال بالشيت ----------
+  function api(body) {
+    body.pin = PIN;
+    return fetch(API, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' })
+      .then(function (r) { return r.json(); });
+  }
+
+  // ---------- النسخة المحفوظة (لو مفيش نت) ----------
   function b64d(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-  function b64e(u) { var s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
-  function derive(pin, salt, iter) {
+  function offlineData(pin) {
+    var E = window.HESABAT_ENC;
+    if (!E || !window.crypto || !crypto.subtle) return Promise.reject(new Error('no'));
     return crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']).then(function (b) {
-      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    });
-  }
-  function decrypt(key, iv, ct) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct).then(function (p) { return JSON.parse(dec.decode(p)); }); }
-
-  // ---------- حفظ التعديلات على الموبايل (متشفرة) ----------
-  function emptyLocal() { return { done: {} }; }
-  function loadLocal(pin) {
-    var raw = null; try { raw = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
-    if (raw && raw.salt) {
-      LSALT = b64d(raw.salt);
-      return derive(pin, LSALT, 150000).then(function (k) {
-        LKEY = k;
-        return decrypt(k, b64d(raw.iv), b64d(raw.ct)).then(function (o) { LOCAL = Object.assign(emptyLocal(), o); }, function () { LOCAL = emptyLocal(); });
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64d(E.salt), iterations: E.iter, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    }).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(E.iv) }, k, b64d(E.ct)); })
+      .then(function (p) {
+        var d = JSON.parse(dec.decode(p));
+        return d.coaches.map(function (c, i) { return { row: 0, name: c.name, phone: c.phone ? '0' + String(c.phone).replace(/^20/, '') : '', salary: c.salary, star: c.star, advance: c.advance || 0, day: c.day, insta: c.insta, lastPaid: '', paidFor: '' }; });
       });
-    }
-    LSALT = crypto.getRandomValues(new Uint8Array(16));
-    return derive(pin, LSALT, 150000).then(function (k) { LKEY = k; LOCAL = emptyLocal(); });
-  }
-  function saveLocal() {
-    var iv = crypto.getRandomValues(new Uint8Array(12));
-    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, LKEY, enc.encode(JSON.stringify(LOCAL))).then(function (ct) {
-      try { localStorage.setItem(LS, JSON.stringify({ salt: b64e(LSALT), iv: b64e(iv), ct: b64e(new Uint8Array(ct)) })); } catch (e) { toast('مقدرتش أحفظ على الموبايل'); }
-    });
   }
 
-  // ---------- البيانات ----------
-  function coaches() {
-    return REPO.coaches.map(function (c) { return Object.assign({}, c); });
-  }
-  function total(c) { return (Number(c.salary) || 0) + (Number(c.star) || 0); }
+  // ---------- أدوات ----------
+  function total(c) { return (Number(c.salary) || 0) + (Number(c.star) || 0) - (Number(c.advance) || 0); }
   function money(n) { return (Number(n) || 0).toLocaleString('en-US'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function nice(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
-
+  function parseYmd(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function wa(p) { var d = String(p || '').replace(/\D/g, ''); if (!d) return ''; if (d.charAt(0) === '0') d = '2' + d; return d; }
   // المرتب الحالي: أول يوم قبض مفاتش عليه أكتر من 14 يوم
   function payday(day, now) {
     day = Math.max(1, Math.min(28, Number(day) || 1));
     var t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var lim = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 14);
-    for (var k = -1; k <= 2; k++) {
-      var p = new Date(t.getFullYear(), t.getMonth() + k, day);
-      if (p >= lim) return p;
-    }
+    for (var k = -1; k <= 2; k++) { var p = new Date(t.getFullYear(), t.getMonth() + k, day); if (p >= lim) return p; }
     return new Date(t.getFullYear(), t.getMonth() + 1, day);
   }
-  function doneKey(c, p) { return c.id + '|' + ymd(p); }
+  var tt;
+  function toast(m, long) { var e = $('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('show'); }, long ? 4000 : 1800); }
+  function copyText(s) {
+    function fallback(v) { var t = document.createElement('textarea'); t.value = v; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(t); return ok; }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(s).then(function () { return true; }, function () { return fallback(s); });
+    return Promise.resolve(fallback(s));
+  }
+  function errText(e) {
+    var m = e && (e.err || e.message) || '';
+    if (m === 'pin') return 'الرقم السري غلط';
+    if (m === 'wait') return 'محاولات كتير غلط، استنى 10 دقايق';
+    return m || 'حصلت مشكلة، جرّب تاني';
+  }
 
   // ---------- العرض ----------
   var IC = {
@@ -232,86 +249,123 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
     send: '<svg viewBox="0 0 24 24"><path d="M20.5 3.5L10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/></svg>'
   };
   function render() {
-    var now = new Date(), list = coaches(), html = '', sum = 0, paid = 0, paidN = 0;
-    list.forEach(function (c) {
-      var p = payday(c.day, now), d = LOCAL.done[doneKey(c, p)], t = total(c);
-      sum += t; if (d) { paid += t; paidN++; }
-      var name = 'ك/ ' + esc(c.name);
-      var nm = c.phone
-        ? '<a class="name" href="https://wa.me/' + esc(c.phone) + '" target="_blank" rel="noopener"><span class="wa">' + IC.wa + '</span><u>' + name + '</u></a>'
-        : '<span class="name">' + name + '</span>';
+    var now = new Date(), html = '', sum = 0, paid = 0, paidN = 0;
+    ROWS.forEach(function (c, i) {
+      var p = payday(c.day, now), isPaid = c.paidFor === ymd(p), t = total(c);
+      sum += t; if (isPaid) { paid += t; paidN++; }
+      var name = 'ك/ ' + esc(c.name), w = wa(c.phone);
+      var nm = w ? '<a class="name" href="https://wa.me/' + w + '" target="_blank" rel="noopener"><span class="wa">' + IC.wa + '</span><u>' + name + '</u></a>' : '<span class="name">' + name + '</span>';
       var insta = /^https:\/\//i.test(c.insta || '')
         ? '<a class="b-insta" href="' + esc(c.insta) + '" target="_blank" rel="noopener">' + IC.send + 'إنستاباي</a>'
         : '<span class="b-noinsta">لسه مفيش لينك إنستاباي</span>';
-      var dueTxt = d ? 'اتدفع ✅ يوم ' + nice(new Date(d.at + 'T12:00:00')) + ' (مرتب ' + nice(p) + ')' : 'مرتب يوم ' + nice(p);
-      html += '<article class="card' + (d ? ' paid' : '') + '">' +
-        '<div class="row1">' + nm + '<span class="day">يوم ' + esc(c.day) + '</span></div>' +
+      var lp = parseYmd(c.lastPaid);
+      var dueTxt = isPaid ? 'اتدفع ✅' + (lp ? ' يوم ' + nice(lp) : '') + ' (مرتب ' + nice(p) + ')' : 'مرتب يوم ' + nice(p);
+      html += '<article class="card' + (isPaid ? ' paid' : '') + '">' +
+        '<div class="row1">' + nm + (LIVE ? '<button class="edit" type="button" data-act="edit" data-i="' + i + '" aria-label="تعديل">' + IC.pen + '</button>' : '<span class="day">يوم ' + esc(c.day) + '</span>') + '</div>' +
         '<div class="nums"><div><small>المرتب</small><b>' + money(c.salary) + '</b></div>' +
         '<div class="star"><small>نجم الشهر</small><b>' + (Number(c.star) > 0 ? money(c.star) + ' ⭐' : '—') + '</b></div>' +
-        '<div class="tot"><small>الإجمالي</small><b>' + money(t) + ' ج</b></div></div>' +
-        '<div class="due' + (d ? ' ok' : '') + '">' + dueTxt + '</div>' +
-        '<div class="acts"><button class="b-copy" type="button" data-act="copy" data-id="' + esc(c.id) + '">' + IC.copy + 'نسخ المرتب</button>' + insta +
-        '<button class="b-done' + (d ? ' on' : '') + '" type="button" data-act="done" data-id="' + esc(c.id) + '">' + (d ? 'اتدفع ✅' : 'done ✅') + '</button></div>' +
+        '<div class="adv"><small>السلف</small><b>' + (Number(c.advance) > 0 ? '-' + money(c.advance) : '—') + '</b></div>' +
+        '<div class="tot"><small>الإجمالي</small><b>' + money(t) + '</b></div></div>' +
+        '<div class="due' + (isPaid ? ' ok' : '') + '">' + dueTxt + ' · يوم ' + esc(c.day) + '</div>' +
+        '<div class="acts"><button class="b-copy" type="button" data-act="copy" data-i="' + i + '">' + IC.copy + 'نسخ المرتب</button>' + insta +
+        '<button class="b-done' + (isPaid ? ' on' : '') + '" type="button" data-act="done" data-i="' + i + '">' + (isPaid ? 'اتدفع ✅' : 'done ✅') + '</button></div>' +
         '</article>';
     });
     $('list').innerHTML = html || '<p class="foot">مفيش مدربين لسه</p>';
     $('sTotal').textContent = money(sum);
-    $('sPaid').textContent = paidN + ' من ' + list.length;
+    $('sPaid').textContent = paidN + ' من ' + ROWS.length;
     $('sLeft').textContent = money(sum - paid);
+    $('addBtn').hidden = !LIVE;
+    $('offline').hidden = LIVE;
   }
-  function find(id) { return coaches().filter(function (c) { return c.id === id; })[0]; }
-
-  var tt;
-  function toast(m) { var e = $('toast'); e.textContent = m; e.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('show'); }, 1800); }
-  function copyText(s) {
-    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(s).then(function () { return true; }, function () { return fallback(s); });
-    return Promise.resolve(fallback(s));
-    function fallback(v) { var t = document.createElement('textarea'); t.value = v; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(t); return ok; }
+  function apply(res) {
+    if (!res || !res.ok) throw res || new Error('');
+    ROWS = res.rows || []; LIVE = true; render();
   }
+  function busy(on) { $('app').classList.toggle('busy', !!on); }
+  function send(body, okMsg) {
+    busy(true);
+    return api(body).then(function (res) { apply(res); if (okMsg) toast(okMsg); return true; })
+      .catch(function (e) { toast(errText(e), true); refresh(); return false; })
+      .then(function (r) { busy(false); return r; });
+  }
+  function refresh() { if (!PIN) return; api({ action: 'list' }).then(apply).catch(function () {}); }
+  function ref(c) { return { row: c.row, expectName: c.name, expectPhone: c.phone }; }
 
   $('list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
-    var c = find(b.dataset.id); if (!c) return;
+    var c = ROWS[Number(b.dataset.i)]; if (!c) return;
     var act = b.dataset.act;
     if (act === 'copy') {
       copyText(String(total(c))).then(function (ok) { toast(ok ? 'اتنسخ ' + total(c) + ' ✓' : 'المرتب: ' + total(c)); });
     } else if (act === 'done') {
-      var p = payday(c.day, new Date()), k = doneKey(c, p);
-      if (LOCAL.done[k]) {
-        if (!window.confirm('تلغي علامة الدفع لـ ك/ ' + c.name + '؟')) return;
-        delete LOCAL.done[k];
-      } else {
-        LOCAL.done[k] = { at: ymd(new Date()), amount: total(c) };
-      }
-      saveLocal(); render();
-    }
+      if (!LIVE) { toast('مفيش اتصال بالشيت دلوقتي', true); return; }
+      var p = payday(c.day, new Date()), isPaid = c.paidFor === ymd(p);
+      if (isPaid && !window.confirm('تلغي علامة الدفع لـ ك/ ' + c.name + '؟')) return;
+      send(Object.assign({ action: isPaid ? 'undone' : 'done', cycle: ymd(p) }, ref(c)), isPaid ? 'اتلغت علامة الدفع' : 'اتسجل الدفع ✓');
+    } else if (act === 'edit') openEdit(c);
   });
 
+  // ---------- التعديل ----------
+  (function () { var s = $('fDay'), h = ''; for (var i = 1; i <= 28; i++) h += '<option value="' + i + '">يوم ' + i + '</option>'; s.innerHTML = h; })();
+  function openEdit(c) {
+    editing = c || null;
+    $('eT').textContent = c ? 'تعديل بيانات ك/ ' + c.name : 'إضافة كابتن جديد';
+    $('fName').value = c ? c.name : '';
+    $('fPhone').value = c ? (c.phone || '') : '';
+    $('fSalary').value = c ? c.salary : '';
+    $('fStar').value = c && Number(c.star) > 0 ? c.star : '';
+    $('fAdv').value = c && Number(c.advance) > 0 ? c.advance : '';
+    $('fDay').value = c ? String(c.day || 1) : '1';
+    $('fInsta').value = c ? (c.insta || '') : '';
+    $('serr').textContent = '';
+    $('sDel').hidden = !c;
+    $('sheet').classList.add('open');
+  }
+  function closeEdit() { $('sheet').classList.remove('open'); editing = null; }
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var insta = $('fInsta').value.trim();
+    var d = { name: $('fName').value.trim().replace(/^ك\s*[\/.]\s*/, ''), phone: $('fPhone').value, salary: $('fSalary').value, star: $('fStar').value, advance: $('fAdv').value, day: $('fDay').value, insta: insta };
+    if (!d.name) { $('serr').textContent = 'اكتب اسم الكابتن'; return; }
+    if (insta && !/^https:\/\//i.test(insta)) { $('serr').textContent = 'لينك إنستاباي لازم يبدأ بـ https://'; return; }
+    var body = editing ? Object.assign({ action: 'save', data: d }, ref(editing)) : { action: 'add', data: d };
+    $('sSave').disabled = true;
+    send(body, 'اتحفظ في الشيت ✓').then(function (ok) { $('sSave').disabled = false; if (ok) closeEdit(); });
+  });
+  $('sNo').addEventListener('click', closeEdit);
+  $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet')) closeEdit(); });
+  $('sDel').addEventListener('click', function () {
+    var c = editing; if (!c) return;
+    if (!window.confirm('تمسح ك/ ' + c.name + ' من الشيت خالص؟')) return;
+    send(Object.assign({ action: 'del' }, ref(c)), 'اتمسح').then(function (ok) { if (ok) closeEdit(); });
+  });
+  $('addBtn').addEventListener('click', function () { openEdit(null); });
 
   // ---------- القفل ----------
-  var pin = '', busy = false;
+  var pin = '', locked = false;
   function dots() { var is = $('dots').children; for (var i = 0; i < 6; i++) is[i].classList.toggle('on', i < pin.length); }
   function press(k) {
-    if (busy) return;
+    if (locked) return;
     $('perr').textContent = '';
-    if (k === 'del') pin = pin.slice(0, -1);
-    else if (pin.length < 6) pin += k;
+    if (k === 'del') pin = pin.slice(0, -1); else if (pin.length < 6) pin += k;
     dots();
     if (pin.length === 6) tryPin();
   }
+  function opened() { pin = ''; locked = false; dots(); $('perr').textContent = ''; $('lock').hidden = true; $('app').hidden = false; $('lockBtn').hidden = false; render(); }
+  function wrong(msg) {
+    locked = false; pin = ''; PIN = null; dots(); $('perr').textContent = msg;
+    var d = $('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+  }
   function tryPin() {
-    busy = true; $('perr').textContent = 'بيفتح...';
-    var E = window.HESABAT_ENC;
-    if (!E || !window.crypto || !crypto.subtle) { $('perr').textContent = 'المتصفح ده مش بيفتح الصفحة، افتحها من Chrome'; busy = false; return; }
-    derive(pin, b64d(E.salt), E.iter).then(function (k) { return decrypt(k, b64d(E.iv), b64d(E.ct)); }).then(function (data) {
-      REPO = data; var p = pin;
-      return loadLocal(p).then(function () {
-        pin = ''; busy = false; dots(); $('perr').textContent = '';
-        $('lock').hidden = true; $('app').hidden = false; $('lockBtn').hidden = false; render();
-      });
+    locked = true; $('perr').textContent = 'بيفتح...';
+    PIN = pin; var p = pin;
+    api({ action: 'list' }).then(function (res) {
+      if (res && res.ok) { apply(res); opened(); return; }
+      wrong(errText(res));
     }, function () {
-      busy = false; pin = ''; dots(); $('perr').textContent = 'الرقم السري غلط';
-      var d = $('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+      // مفيش نت أو الشيت مش رادد: نفتح آخر نسخة محفوظة
+      offlineData(p).then(function (rows) { ROWS = rows; LIVE = false; opened(); }, function () { wrong('الرقم السري غلط أو مفيش نت'); });
     });
   }
   $('pad').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.classList.contains('blank')) return; press(b.dataset.k || b.textContent.trim()); });
@@ -320,16 +374,16 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
     if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del');
   });
   $('lockBtn').addEventListener('click', function () {
-    REPO = null; LOCAL = null; LKEY = null; $('list').innerHTML = '';
-    $('app').hidden = true; $('lockBtn').hidden = true; $('lock').hidden = false;
+    PIN = null; ROWS = []; LIVE = false; $('list').innerHTML = '';
+    $('app').hidden = true; $('lockBtn').hidden = true; $('lock').hidden = false; closeEdit();
   });
-  // أول ما الصفحة تتقفل في الخلفية لمدة طويلة ترجع تتقفل
   var hiddenAt = 0;
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) hiddenAt = Date.now();
-    else if (REPO && hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000) $('lockBtn').click();
-    else if (REPO) render();
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!PIN) return;
+    if (hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000) $('lockBtn').click(); else refresh();
   });
+  setInterval(function () { if (PIN && !document.hidden && !$('sheet').classList.contains('open')) refresh(); }, 30000);
 })();
 </script>
 </body>
