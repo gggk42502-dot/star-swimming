@@ -60,6 +60,13 @@ main{position:relative;max-width:560px;margin:-34px auto 0;padding:0 16px 40px}
 .err{margin-top:12px;background:#FBE6E6;color:#8E2222;border-radius:12px;padding:10px 12px;font-size:14.5px}
 
 .who{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1.5px solid var(--line)}
+.brand img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.brand b{font-size:19px;color:var(--gold-d)}
+.brand span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.pts-brand{position:absolute;top:10px;inset-inline-end:12px;display:flex;align-items:center;gap:6px;z-index:1;opacity:.95}
+.pts-brand img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.pts-brand b{font-size:13px;color:var(--gold)}
 .who div{flex:1;min-width:0}
 .who b{display:block;font-size:20px;line-height:1.3}
 .who span{color:var(--muted);font-size:14px}
@@ -230,7 +237,7 @@ var RANKS = ['', 'الأول', 'التاني', 'التالت', 'الرابع', '
 function rankWord(n) { return RANKS[n] || ar(n); }
 function pointsHtml(p, branch) {
   if (!p || !p.sessions.length) return '';
-  var h = '<div class="pts"><div class="pts-top"><div class="pts-total"><small>نقط الشهر لحد دلوقتي</small><b class="display"><bdi dir="ltr">' + (p.total < 0 ? '−' : '') + num(p.total) + '</bdi><span>نقطة</span></b></div>' +
+  var h = '<div class="pts"><div class="pts-brand"><img src="icon-512.png" alt=""><b class="display">احضر يا سباح</b></div><div class="pts-top"><div class="pts-total"><small>نقط الشهر لحد دلوقتي</small><b class="display"><bdi dir="ltr">' + (p.total < 0 ? '−' : '') + num(p.total) + '</bdi><span>نقطة</span></b></div>' +
     (p.rank ? '<div class="pts-rank"><small>المركز في فرع ' + esc(branch) + '</small><b class="display">' + esc(rankWord(p.rank)) + '</b><small>من ' + ar(p.of) + ' سباح</small></div>'
       : '<div class="pts-rank"><small>الترتيب</small><b class="display" style="font-size:15px">بعد ' + ar(p.minPresent || 4) + ' حصص</b><small>حضر ' + ar(p.present) + ' لحد دلوقتي</small></div>') + '</div>' +
     '<div class="pts-meta"><div><b>' + ar(p.score) + '<small>/١٠٠</small></b><small>الدرجة</small></div><div><b>' + ar(p.present) + '</b><small>حضور</small></div>' +
@@ -402,7 +409,7 @@ function renderLogin() {
 }
 function renderReport() {
   showHero();
-  var rep = S.rep, r = rep.ev, h = '<div class="card">' +
+  var rep = S.rep, r = rep.ev, h = '<div class="card">' + '<div class="brand"><img src="icon-512.png" alt=""><div><b class="display">احضر يا سباح</b><span>كابتن عبد الله جابر</span></div></div>' +
     '<div class="who"><div><b class="display">' + esc(rep.name) + '</b><span>فرع ' + esc(rep.branch) + (r ? ' · ' + pMonth(r) : '') + '</span></div>' +
     '<button class="out" type="button" id="out">خروج</button></div>' +
     '<div class="seg"><button type="button" data-m="0" aria-pressed="' + !S.back + '">الشهر ده</button><button type="button" data-m="1" aria-pressed="' + S.back + '">الشهر اللي فات</button></div>';
