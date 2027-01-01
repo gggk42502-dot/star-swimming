@@ -73,7 +73,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
 .day{flex:none;padding:4px 10px;border-radius:999px;background:var(--gold-bg);color:var(--gold-d);font-size:13px;font-weight:700}
 .edit{flex:none;width:38px;height:38px;border-radius:12px;border:0;background:var(--tile);display:grid;place-items:center}
 .edit svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-top:12px}
 .nums div{background:var(--tile);border-radius:12px;padding:7px 8px;text-align:center}
 .nums small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
 .nums b{display:block;font-size:16.5px;font-family:"Alexandria","IBM Plex Sans Arabic",Tahoma,sans-serif;font-weight:600}
@@ -157,6 +157,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
     <div class="note" id="offline" hidden>مفيش اتصال بالشيت دلوقتي، ودي آخر نسخة محفوظة. التعديل والـ done مش هيتحفظوا غير لما النت يرجع.</div>
     <div class="sec">المدربين</div>
     <div class="list" id="list"></div>
+    <button class="add" id="addColBtn" type="button">+ إضافة عمود جديد</button>
     <button class="add" id="addBtn" type="button">+ إضافة كابتن</button>
     <p class="foot">دوس على اسم الكابتن يفتح الواتساب معاه.<br>زرار القلم ✏️ بيعدّل أي حاجة، والتعديل بيتحفظ في الشيت على طول.<br>زرار done ✅ بيتشال لوحده في المرتب الجاي.</p>
   </section>
@@ -170,6 +171,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
     <label class="f"><span>المرتب (جنيه)</span><input id="fSalary" class="ltr" inputmode="numeric" placeholder="0"></label>
     <label class="f"><span>نجم الشهر (جنيه)</span><input id="fStar" class="ltr" inputmode="numeric" placeholder="0"></label>
     <label class="f"><span>السلف (جنيه، بتتخصم من الإجمالي)</span><input id="fAdv" class="ltr" inputmode="numeric" placeholder="0"></label>
+    <div id="customFields"></div>
     <label class="f"><span>يوم القبض في الشهر</span><select id="fDay"></select></label>
     <label class="f"><span>لينك إنستاباي</span><input id="fInsta" class="ltr" inputmode="url" placeholder="https://ipn.eg/S/..."></label>
     <div class="serr" id="serr" role="alert"></div>
@@ -187,6 +189,8 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
   var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   var enc = new TextEncoder(), dec = new TextDecoder();
   var PIN = null, ROWS = [], LIVE = false, editing = null;
+  var COLS = [];
+  function colVal(c,id){return Number((c.custom||{})[id])||0;}
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- الاتصال بالشيت ----------
@@ -211,7 +215,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
   }
 
   // ---------- أدوات ----------
-  function total(c) { return (Number(c.salary) || 0) + (Number(c.star) || 0) - (Number(c.advance) || 0); }
+  function total(c) { var t=(Number(c.salary)||0)+(Number(c.star)||0)-(Number(c.advance)||0); COLS.forEach(function(col){t += (col.sign<0?-1:1)*colVal(c,col.id);}); return t; }
   function money(n) { return (Number(n) || 0).toLocaleString('en-US'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -265,7 +269,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
         '<div class="nums"><div><small>المرتب</small><b>' + money(c.salary) + '</b></div>' +
         '<div class="star"><small>نجم الشهر</small><b>' + (Number(c.star) > 0 ? money(c.star) + ' ⭐' : '—') + '</b></div>' +
         '<div class="adv"><small>السلف</small><b>' + (Number(c.advance) > 0 ? '-' + money(c.advance) : '—') + '</b></div>' +
-        '<div class="tot"><small>الإجمالي</small><b>' + money(t) + '</b></div></div>' +
+        COLS.map(function(col){var v=colVal(c,col.id);return '<div><small>'+esc(col.name)+'</small><b>'+(v?(col.sign<0?'-':'')+money(v):'—')+'</b></div>';}).join('') + '<div class="tot"><small>الإجمالي</small><b>' + money(t) + '</b></div></div>' +
         '<div class="due' + (isPaid ? ' ok' : '') + '">' + dueTxt + ' · يوم ' + esc(c.day) + '</div>' +
         '<div class="acts"><button class="b-copy" type="button" data-act="copy" data-i="' + i + '">' + IC.copy + 'نسخ المرتب</button>' + insta +
         '<button class="b-done' + (isPaid ? ' on' : '') + '" type="button" data-act="done" data-i="' + i + '">' + (isPaid ? 'اتدفع ✅' : 'done ✅') + '</button></div>' +
@@ -275,15 +279,15 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
     $('sTotal').textContent = money(sum);
     $('sPaid').textContent = paidN + ' من ' + ROWS.length;
     $('sLeft').textContent = money(sum - paid);
-    $('addBtn').hidden = !LIVE;
+    $('addBtn').hidden = !LIVE; $('addColBtn').hidden = !LIVE;
     $('offline').hidden = LIVE;
   }
   var LAST = '';
   function apply(res, quiet) {
     if (!res || !res.ok) throw res || new Error('');
-    var snap = JSON.stringify(res.rows || []);
+    var snap = JSON.stringify([res.rows || [], res.columns || []]);
     if (quiet && LIVE && snap === LAST) return;
-    LAST = snap; ROWS = res.rows || []; LIVE = true; render();
+    LAST = snap; ROWS = res.rows || []; COLS = res.columns || []; LIVE = true; render();
   }
   function busy(on) { $('app').classList.toggle('busy', !!on); }
   function send(body, okMsg) {
@@ -321,6 +325,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
     $('fAdv').value = c && Number(c.advance) > 0 ? c.advance : '';
     $('fDay').value = c ? String(c.day || 1) : '1';
     $('fInsta').value = c ? (c.insta || '') : '';
+    $('customFields').innerHTML=COLS.map(function(col){return '<label class="f"><span>'+esc(col.name)+' (جنيه'+(col.sign<0?'، بتتخصم من الإجمالي':'، بتتزود على الإجمالي')+')</span><input data-col="'+col.id+'" class="ltr" inputmode="numeric" placeholder="0" value="'+(c&&colVal(c,col.id)?colVal(c,col.id):'')+'"></label>';}).join('');
     $('serr').textContent = '';
     $('sDel').hidden = !c;
     $('sheet').classList.add('open');
@@ -332,6 +337,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
     var d = { name: $('fName').value.trim().replace(/^ك\s*[\/.]\s*/, ''), phone: $('fPhone').value, salary: $('fSalary').value, star: $('fStar').value, advance: $('fAdv').value, day: $('fDay').value, insta: insta };
     if (!d.name) { $('serr').textContent = 'اكتب اسم الكابتن'; return; }
     if (insta && !/^https:\/\//i.test(insta)) { $('serr').textContent = 'لينك إنستاباي لازم يبدأ بـ https://'; return; }
+    d.custom={}; document.querySelectorAll('[data-col]').forEach(function(inp){d.custom[inp.dataset.col]=Number(inp.value)||0;});
     var body = editing ? Object.assign({ action: 'save', data: d }, ref(editing)) : { action: 'add', data: d };
     $('sSave').disabled = true;
     send(body, 'اتحفظ في الشيت ✓').then(function (ok) { $('sSave').disabled = false; if (ok) closeEdit(); });
@@ -345,6 +351,7 @@ a.name u{text-decoration:none;border-bottom:1.5px dashed #9fd9b4}
   });
   $('addBtn').addEventListener('click', function () { openEdit(null); });
 
+  $('addColBtn').addEventListener('click',function(){var name=window.prompt('اسم العمود الجديد؟ مثال: خصومات');if(!name||!name.trim())return;var sub=window.confirm('العمود ده يتخصم من الإجمالي؟ دوس OK لو خصم، وCancel لو زيادة');send({action:'addColumn',name:name.trim(),sign:sub?-1:1},'اتضاف عمود '+name.trim()+' ✓');});
   // ---------- القفل ----------
   var pin = '', locked = false;
   function dots() { var is = $('dots').children; for (var i = 0; i < 6; i++) is[i].classList.toggle('on', i < pin.length); }
