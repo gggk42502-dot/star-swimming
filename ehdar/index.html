@@ -244,7 +244,7 @@ var RANKS = ['', 'الأول', 'التاني', 'التالت', 'الرابع', '
 function rankWord(n) { return RANKS[n] || ar(n); }
 function pointsHtml(p, branch) {
   if (!p || !p.sessions.length) return '';
-  var h = '<div class="pts"><div class="pts-top"><div class="pts-total"><small>نقط الشهر لحد دلوقتي</small><b class="display"><bdi dir="ltr">' + (p.total < 0 ? '−' : '') + num(p.total) + '</bdi><span>نقطة</span></b></div>' +
+  var h = '<div class="pts"><div class="pts-top"><div class="pts-total"><small>نقط الشهر لحد دلوقتي</small><b class="display"><bdi dir="ltr">' + (p.total < 0 ? '−' : '') + num(p.total) + '</bdi><span>نقطة</span></b></div><div class="pts-brand"><img src="icon-512.png" alt=""><b class="display">احضر يا سباح</b><span>كابتن عبد الله جابر</span></div>' +
     (p.rank ? '<div class="pts-rank"><small>المركز في فرع ' + esc(branch) + '</small><b class="display">' + esc(rankWord(p.rank)) + '</b><small>من ' + ar(p.of) + ' سباح</small></div>'
       : '<div class="pts-rank"><small>الترتيب</small><b class="display" style="font-size:15px">بعد ' + ar(p.minPresent || 4) + ' حصص</b><small>حضر ' + ar(p.present) + ' لحد دلوقتي</small></div>') + '</div>' +
     '<div class="pts-meta"><div><b>' + ar(p.score) + '<small>/١٠٠</small></b><small>الدرجة</small></div><div><b>' + ar(p.present) + '</b><small>حضور</small></div>' +
