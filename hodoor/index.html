@@ -43,7 +43,7 @@ post({ fn: 'page' })
       '<link rel="icon" type="image/png" sizes="32x32" href="../ehdar/favicon-32.png"><link rel="apple-touch-icon" href="../ehdar/apple-touch-icon.png">' + SHIM;
     var html = /<head[^>]*>/i.test(j.html) ? j.html.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + j.html;
     // صور السباحين جنب الأسامي (photos.js). لو وقعت لأي سبب، الحضور يفضل شغال عادي
-    var i = html.lastIndexOf('</body>'), tag = '<script src="photos.js?v=3"><\/script>';
+    var i = html.lastIndexOf('</body>'), tag = '<script src="photos.js?v=4"><\/script>';
     html = i < 0 ? html + tag : html.slice(0, i) + tag + html.slice(i);
     document.open(); document.write(html); document.close();
   })
