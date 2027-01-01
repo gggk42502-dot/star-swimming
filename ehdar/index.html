@@ -46,6 +46,11 @@ button{cursor:pointer}
 .stage img{display:block;width:112px;height:112px;margin:0 auto 10px;border-radius:26px;box-shadow:0 10px 30px -10px rgba(212,175,55,.55)}
 .stage h1{margin:0;font-size:28px;line-height:1.25;color:var(--gold)}
 .stage p{margin:4px 0 0;color:#E9DFC2;font-size:15px}
+.stage-brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.stage-brand img{width:44px;height:44px;margin:0;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.stage-brand div{text-align:right}
+.stage-brand b{display:block;font-size:19px;color:var(--gold);line-height:1.2}
+.stage-brand span{display:block;font-size:13px;color:#E9DFC2}
 main{position:relative;max-width:560px;margin:-34px auto 0;padding:0 16px 40px}
 .card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 1px 0 var(--line),0 14px 32px -20px rgba(60,45,5,.5)}
 .lbl{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
@@ -154,8 +159,9 @@ main{position:relative;max-width:560px;margin:-34px auto 0;padding:0 16px 40px}
 <header class="stage">
   <img id="hero" src="icon-512.png" alt="">
   <button class="addph" id="addph" type="button" hidden><b aria-hidden="true">+</b><span>إضافة صورة</span></button>
-  <h1 class="display">احضر يا سباح</h1>
-  <p>كابتن عبد الله جابر</p>
+  <h1 class="display" id="stageTitle">احضر يا سباح</h1>
+  <div class="stage-brand" id="stageBrand" hidden><img src="icon-512.png" alt=""><div><b class="display">احضر يا سباح</b><span>كابتن عبد الله جابر</span></div></div>
+  <p id="stageSub">كابتن عبد الله جابر</p>
 </header>
 <main id="app"></main>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-label="إضافة صورة السباح" hidden></div>
@@ -409,7 +415,8 @@ function renderLogin() {
 }
 function renderReport() {
   showHero();
-  var rep = S.rep, r = rep.ev, h = '<div class="card">' + '<div class="brand"><img src="icon-512.png" alt=""><div><b class="display">احضر يا سباح</b><span>كابتن عبد الله جابر</span></div></div>' +
+  $('stageTitle').textContent = S.rep.name; $('stageBrand').hidden = false; $('stageSub').hidden = true;
+  var rep = S.rep, r = rep.ev, h = '<div class="card">' +
     '<div class="who"><div><b class="display">' + esc(rep.name) + '</b><span>فرع ' + esc(rep.branch) + (r ? ' · ' + pMonth(r) : '') + '</span></div>' +
     '<button class="out" type="button" id="out">خروج</button></div>' +
     '<div class="seg"><button type="button" data-m="0" aria-pressed="' + !S.back + '">الشهر ده</button><button type="button" data-m="1" aria-pressed="' + S.back + '">الشهر اللي فات</button></div>';
@@ -428,7 +435,7 @@ function renderReport() {
     }).join('');
   }
   $('app').innerHTML = h + '</div><p class="foot">' + esc(rep.coach || 'كابتن عبد الله جابر') + '</p>';
-  $('out').onclick = function () { save('code'); save('br'); S = { code: '', br: '', back: false, rep: null, busy: false, err: '' }; setHero(''); renderLogin(); };
+  $('out').onclick = function () { $('stageTitle').textContent = 'احضر يا سباح'; $('stageBrand').hidden = true; $('stageSub').hidden = false; save('code'); save('br'); S = { code: '', br: '', back: false, rep: null, busy: false, err: '' }; setHero(''); renderLogin(); };
   [].forEach.call(document.querySelectorAll('[data-m]'), function (b) {
     b.onclick = function () { var back = b.getAttribute('data-m') === '1'; if (!S.busy && back !== S.back) fetchReport(back); };
   });
